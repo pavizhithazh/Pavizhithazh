@@ -210,6 +210,55 @@ function injectRssLink(){
   links.appendChild(link);
 }
 
+
+.pavi-network-ad-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;max-width:100%;margin:24px auto;padding:8px 0;overflow:hidden;clear:both;contain:layout paint;box-sizing:border-box}
+.pavi-network-ad-label{display:block;font:11px/1.3 sans-serif;color:#8a8a8a;text-align:center}
+.pavi-network-ad-frame{display:flex;align-items:center;justify-content:center;max-width:100%;min-height:50px;overflow:hidden}
+.pavi-network-ad-frame iframe{display:block;max-width:100%!important;border:0}
+.reading-body>p{margin:0 0 1em;line-height:inherit}
+@media(max-width:520px){.pavi-network-ad-slot{margin:18px auto;padding:6px 0}.pavi-network-ad-frame{max-width:100%;min-height:50px}}
+/* Public-page advertising: admin and print layouts are intentionally excluded. */
+const PAVI_NETWORK_AD_UNITS = [
+ {key:'c0ab99deb112065e167f14ec5fab4aff',width:300,height:250},
+ {key:'4fe9b9d99785b9c3f05e41e17b00424b',width:468,height:60},
+ {key:'8aee0f0871a9bdd58e987de6564a4c25',width:160,height:600},
+ {key:'2d3fb8886e1d178ecc53673ec5be468c',width:160,height:300},
+ {key:'9a8ff4207cfc7c68c92f895473748c4c',width:320,height:50},
+ {key:'a6a25fd8eef5e354da8f7069f1435471',width:728,height:90}
+];
+let paviNetworkAdIndex=0;
+let paviNetworkAdQueue=Promise.resolve();
+function createPaviNetworkAdSlot(){
+ const unit=PAVI_NETWORK_AD_UNITS[paviNetworkAdIndex++%PAVI_NETWORK_AD_UNITS.length];
+ const slot=document.createElement('aside');slot.className='pavi-network-ad-slot';slot.setAttribute('aria-label','விளம்பரம்');
+ slot.innerHTML='<span class="pavi-network-ad-label">விளம்பரம்</span>';
+ const frame=document.createElement('div');frame.className='pavi-network-ad-frame';frame.style.width='min(100%, '+unit.width+'px)';frame.style.minHeight=Math.min(unit.height,250)+'px';slot.appendChild(frame);
+ paviNetworkAdQueue=paviNetworkAdQueue.then(()=>new Promise(resolve=>{
+  const options=document.createElement('script');options.text="var atOptions = { 'key': '"+unit.key+"', 'format': 'iframe', 'height': "+unit.height+", 'width': "+unit.width+", 'params': {} };";frame.appendChild(options);
+  const loader=document.createElement('script');loader.async=false;loader.setAttribute('data-cfasync','false');loader.src='https://bauval.org/22/'+unit.key;
+  let settled=false;const finish=()=>{if(!settled){settled=true;resolve();}};loader.onload=finish;loader.onerror=finish;frame.appendChild(loader);window.setTimeout(finish,10000);
+ }));
+ return slot;
+}
+function insertPaviNetworkAdAfter(element){if(!element||!element.parentNode)return null;const slot=createPaviNetworkAdSlot();element.insertAdjacentElement('afterend',slot);return slot;}
+function initPaviNetworkAds(pageCategory){
+ if(pageCategory==='admin'||/issue-print\\.html$/i.test(location.pathname))return;
+ if(document.body.dataset.paviAdsReady==='true')return;document.body.dataset.paviAdsReady='true';
+ const panels=[...document.querySelectorAll('.contest-page .contest-panel')];
+ if(panels.length>1){insertPaviNetworkAdAfter(panels[1]);return;}
+ const sheet=document.querySelector('.reading-sheet');
+ if(sheet){const body=sheet.querySelector('.reading-body');const category=body?.dataset.postCategory||'';
+  if(category==='kavithai')insertPaviNetworkAdAfter(sheet);
+  else if(body){const ps=[...body.querySelectorAll('p')];if(ps.length>=6)insertPaviNetworkAdAfter(ps[Math.floor(ps.length/2)-1]);else insertPaviNetworkAdAfter(sheet);}
+  else insertPaviNetworkAdAfter(sheet);return;
+ }
+ const posts=document.getElementById('postsContainer');
+ if(posts&&posts.children.length){const category=document.body.getAttribute('data-category')||'';insertPaviNetworkAdAfter(category==='kavithai'?posts.lastElementChild:posts.children[Math.min(3,posts.children.length)-1]);return;}
+ const main=document.querySelector('main');
+ if(main){const children=[...main.children].filter(el=>!el.classList.contains('pavi-network-ad-slot'));insertPaviNetworkAdAfter(children.length>1?children[children.length-2]:main);return;}
+ const footer=document.querySelector('footer');if(footer)footer.insertAdjacentElement('beforebegin',createPaviNetworkAdSlot());
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   try { await PaviDB.init(); } catch (e) { console.error(e); }
   initVintagePageExperience();
@@ -243,6 +292,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (pageCategory === 'home') renderHomepageEditorial();
   if (pageCategory === 'archives') renderPublicQuarterlyArchive();
   loadContestsAndWinners();
+  if (pageCategory !== 'admin') initPaviNetworkAds(pageCategory);
 });
 
 function initDrawer() {
@@ -493,9 +543,11 @@ function renderReadPage(){
   const theme=categoryTheme(post.category);
   const image=post.image?`<img class="reading-illustration" src="${escapeHTML(post.image)}" alt="${escapeHTML(post.title)}">`:'';
   const isChildren=post.category==='kulandhai';
+  const isPoem=post.category==='kavithai';
+  const readingContent=isPoem?escapeHTML(post.content||'').replace(/\n/g,'<br>'):String(post.content||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>'<p>'+escapeHTML(line)+'</p>').join('');
   const childFriends=isChildren?`<aside class="child-story-friends child-story-friends-left" aria-label="குழந்தைகளுக்கான அழகிய விலங்கு அலங்காரம்"><span title="யானை">🐘</span><span title="சிங்கம்">🦁</span></aside><aside class="child-story-friends child-story-friends-right" aria-hidden="true"><span title="புலி">🐯</span><span title="குரங்கு">🐵</span></aside>`:'';
   container.innerHTML=`<div class="reading-topline"><a href="index.html" class="issue-read-link">← முந்தைய பக்கம்</a><span>${getCategoryName(post.category)}</span></div>
-    <div class="reading-stage ${isChildren?'reading-stage-kids':''}">${childFriends}<article class="reading-sheet ${theme}"><p class="reading-kicker">❧ பவிழிதழ் · ${getCategoryName(post.category)} ❧</p><h1>${escapeHTML(post.title)}</h1><p class="reading-byline">${escapeHTML(post.author||'எழுத்தாளர்')} · ${escapeHTML(post.date||'')}</p>${image}<div class="reading-body">${escapeHTML(post.content||'').replace(/\n/g,'<br>')}</div><div class="reading-signature">❧ ✦ ❧</div></article></div>
+    <div class="reading-stage ${isChildren?'reading-stage-kids':''}">${childFriends}<article class="reading-sheet ${theme}"><p class="reading-kicker">❧ பவிழிதழ் · ${getCategoryName(post.category)} ❧</p><h1>${escapeHTML(post.title)}</h1><p class="reading-byline">${escapeHTML(post.author||'எழுத்தாளர்')} · ${escapeHTML(post.date||'')}</p>${image}<div class="reading-body" data-post-category="${escapeHTML(post.category||'')}">${readingContent}</div><div class="reading-signature">❧ ✦ ❧</div></article></div>
     <div class="reading-actions"><a class="issue-read-link" href="https://api.whatsapp.com/send?text=${encodeURIComponent(post.title+' – பவிழிதழ் '+location.href)}" target="_blank" rel="noopener">WhatsApp-ல் பகிர்</a><a class="issue-read-link" href="author.html?name=${encodeURIComponent(post.author||'')}">எழுத்தாளர் படைப்புகள்</a></div>
     <section class="reading-comments post-card"><h2>வாசகர் கருத்துகள்</h2><div id="comments-list-${post.id}"></div><div class="reading-comment-form"><input id="comment-user-${post.id}" placeholder="உங்கள் பெயர்"><textarea id="comment-text-${post.id}" placeholder="உங்கள் கருத்தை எழுதுங்கள்"></textarea><button class="admin-primary" onclick="addComment('${String(post.id).replace(/'/g,"\\'")}')">கருத்தைப் பதிவிடு</button></div></section>`;
   renderComments(post.id);
