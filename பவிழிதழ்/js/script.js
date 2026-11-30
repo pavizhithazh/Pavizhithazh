@@ -242,10 +242,10 @@ function initPaviNetworkAds(pageCategory){
  const panels=[...document.querySelectorAll('.contest-page .contest-panel')];
  if(panels.length>1){insertPaviNetworkAdAfter(panels[1]);return;}
  const sheet=document.querySelector('.reading-sheet');
- if(sheet){const body=sheet.querySelector('.reading-body');const category=body?.dataset.postCategory||'';
-  if(category==='kavithai')insertPaviNetworkAdAfter(sheet);
-  else if(body){const marker=body.querySelector('.pavi-inline-ad-marker');if(marker)insertPaviNetworkAdAfter(marker);else insertPaviNetworkAdAfter(sheet);}
-  else insertPaviNetworkAdAfter(sheet);return;
+ if(sheet){const body=sheet.querySelector('.reading-body');const category=body?.dataset.postCategory||'';const comments=document.querySelector('.reading-comments');
+  if(category==='kavithai')insertPaviNetworkAdAfter(comments||sheet);
+  else if(body){const marker=body.querySelector('.pavi-inline-ad-marker');if(marker)insertPaviNetworkAdAfter(marker);else insertPaviNetworkAdAfter(comments||sheet);}
+  else insertPaviNetworkAdAfter(comments||sheet);return;
  }
  const posts=document.getElementById('postsContainer');
  if(posts&&posts.children.length){const category=document.body.getAttribute('data-category')||'';insertPaviNetworkAdAfter(category==='kavithai'?posts.lastElementChild:posts.children[Math.min(3,posts.children.length)-1]);return;}
