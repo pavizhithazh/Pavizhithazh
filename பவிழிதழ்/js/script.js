@@ -244,7 +244,7 @@ function initPaviNetworkAds(pageCategory){
  const sheet=document.querySelector('.reading-sheet');
  if(sheet){const body=sheet.querySelector('.reading-body');const category=body?.dataset.postCategory||'';
   if(category==='kavithai')insertPaviNetworkAdAfter(sheet);
-  else if(body){const ps=[...body.querySelectorAll('p')];if(ps.length>=6)insertPaviNetworkAdAfter(ps[Math.floor(ps.length/2)-1]);else insertPaviNetworkAdAfter(sheet);}
+  else if(body){const marker=body.querySelector('.pavi-inline-ad-marker');if(marker)insertPaviNetworkAdAfter(marker);else insertPaviNetworkAdAfter(sheet);}
   else insertPaviNetworkAdAfter(sheet);return;
  }
  const posts=document.getElementById('postsContainer');
@@ -539,7 +539,8 @@ function renderReadPage(){
   const image=post.image?`<img class="reading-illustration" src="${escapeHTML(post.image)}" alt="${escapeHTML(post.title)}">`:'';
   const isChildren=post.category==='kulandhai';
   const isPoem=post.category==='kavithai';
-  const readingContent=isPoem?escapeHTML(post.content||'').replace(/\n/g,'<br>'):String(post.content||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>'<p>'+escapeHTML(line)+'</p>').join('');
+  const contentLines=String(post.content||'').split(/\r?\n/);
+  const readingContent=contentLines.map((line,index)=>escapeHTML(line)+(index<contentLines.length-1?'<br>':'')+(!isPoem&&contentLines.length>=6&&index===Math.floor(contentLines.length/2)-1?'<div class="pavi-inline-ad-marker"></div>':'')).join('');
   const childFriends=isChildren?`<aside class="child-story-friends child-story-friends-left" aria-label="குழந்தைகளுக்கான அழகிய விலங்கு அலங்காரம்"><span title="யானை">🐘</span><span title="சிங்கம்">🦁</span></aside><aside class="child-story-friends child-story-friends-right" aria-hidden="true"><span title="புலி">🐯</span><span title="குரங்கு">🐵</span></aside>`:'';
   container.innerHTML=`<div class="reading-topline"><a href="index.html" class="issue-read-link">← முந்தைய பக்கம்</a><span>${getCategoryName(post.category)}</span></div>
     <div class="reading-stage ${isChildren?'reading-stage-kids':''}">${childFriends}<article class="reading-sheet ${theme}"><p class="reading-kicker">❧ பவிழிதழ் · ${getCategoryName(post.category)} ❧</p><h1>${escapeHTML(post.title)}</h1><p class="reading-byline">${escapeHTML(post.author||'எழுத்தாளர்')} · ${escapeHTML(post.date||'')}</p>${image}<div class="reading-body" data-post-category="${escapeHTML(post.category||'')}">${readingContent}</div><div class="reading-signature">❧ ✦ ❧</div></article></div>
