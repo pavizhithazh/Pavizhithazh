@@ -766,12 +766,6 @@ header{position:relative}
 @media(max-width:560px){.archive-issue-details{grid-template-columns:1fr 1fr;gap:8px}.archive-issue-details dt{font-size:.72rem}}
 
 
-/* Pavizhithazh Adsterra placement styling */
-.pavizhithazh-adsterra-slot{display:flex;justify-content:center;align-items:center;box-sizing:border-box;width:100%;max-width:100%;min-height:58px;margin:24px auto;padding:8px 10px;clear:both;overflow:hidden;text-align:center}
-.pavizhithazh-adsterra-frame{display:block;max-width:100%;margin:0 auto;overflow:hidden;line-height:0;text-align:center}
-.pavizhithazh-adsterra-frame iframe{max-width:100%;border:0}
-@media(max-width:767px){.pavizhithazh-adsterra-slot{margin:16px auto;padding:6px 4px;min-height:54px}.pavizhithazh-adsterra-frame{width:100%}}
-@media print{.pavizhithazh-adsterra-slot{display:none!important}}
 
 /* சிறார் போட்டி Admin பட்டியல் */
 .sirar-admin-row{margin:14px 0}.sirar-admin-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.sirar-admin-head h3{color:var(--primary-red)}.sirar-admin-details{margin:12px 0;overflow-wrap:anywhere}.sirar-admin-details p{margin:5px 0}.sirar-poem-text{white-space:pre-wrap;background:#f8f0df;padding:14px;border-radius:8px;margin-top:10px}.sirar-admin-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.sirar-admin-actions select{padding:9px;border:1px solid var(--border-color);border-radius:8px;font:inherit;max-width:100%}.sirar-inline-check{display:flex;align-items:center;gap:6px;font-size:.9rem}
