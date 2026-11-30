@@ -18,12 +18,12 @@
   };
   if (!open()) {
     form.querySelectorAll('input,select,textarea,button').forEach(el => el.disabled=true);
-    if(windowMessage) windowMessage.textContent = todayIndia() < START ? 'போட்டி விண்ணப்பங்கள் 05 டிசம்பர் 2026 அன்று தொடங்கும். அதற்கு முன்பு கவிதைகளைச் சமர்ப்பிக்க முடியாது.' : 'போட்டி விண்ணப்பங்கள் நிறைவடைந்துவிட்டன. 05 ஜனவரி 2027 விண்ணப்பங்களுக்கான இறுதி நாள். 06 ஜனவரி 2027 முதல் புதிய கவிதைகளைச் சமர்ப்பிக்க முடியாது. போட்டி முடிவுகள் 25 ஜனவரி 2027 அன்று வெளியிடப்படும். அன்றே தகுதியான பங்கேற்பாளர்கள் அனைவருக்கும் சான்றிதழ்கள் வழங்கப்படும்.';
+    if(windowMessage) windowMessage.textContent = todayIndia() < START ? 'போட்டி விண்ணப்பங்கள் 05 டிசம்பர் 2026 அன்று தொடங்கும். அதற்கு முன்பு கவிதைகளைச் சமர்ப்பிக்க முடியாது.' : 'போட்டி விண்ணப்பங்கள் நிறைவடைந்துவிட்டன. 05 ஜனவரி 2027 விண்ணப்பங்களுக்கான இறுதி நாள். 06 ஜனவரி 2027 முதல் புதிய கவிதைகளைச் சமர்ப்பிக்க முடியாது. போட்டி முடிவுகள் 09 ஜனவரி 2027 அன்று வெளியிடப்படும். தகுதியான பங்கேற்பாளர்களுக்கான சான்றிதழ்கள் 25 ஜனவரி 2027 அன்று வழங்கப்படும்; பவிழிதழின் முதல் இதழும் அன்றே வெளியாகும்.';
   } else if(windowMessage) windowMessage.textContent='விண்ணப்பங்கள் தற்போது பெறப்படுகின்றன. இறுதி நாள்: 05 ஜனவரி 2027.';
   form.addEventListener('submit', async event => {
     event.preventDefault();
     status.className='contest-status'; status.textContent='';
-    if (!open()) { status.classList.add('error'); status.textContent=todayIndia() < START ? 'போட்டி விண்ணப்பங்கள் 05 டிசம்பர் 2026 அன்று தொடங்கும். அதற்கு முன்பு சமர்ப்பிக்க முடியாது.' : 'விண்ணப்பங்கள் நிறைவடைந்துவிட்டன. 05 ஜனவரி 2027 இறுதி நாள். 06 ஜனவரி 2027 முதல் கவிதைகளைச் சமர்ப்பிக்க முடியாது.'; form.querySelectorAll('input,select,textarea,button').forEach(el => el.disabled=true); if(windowMessage) windowMessage.textContent=status.textContent; return; }
+    if (!open()) { status.classList.add('error'); status.textContent=todayIndia() < START ? 'போட்டி விண்ணப்பங்கள் 05 டிசம்பர் 2026 அன்று தொடங்கும். அதற்கு முன்பு சமர்ப்பிக்க முடியாது.' : 'விண்ணப்பங்கள் நிறைவடைந்துவிட்டன. 05 ஜனவரி 2027 இறுதி நாள். போட்டி முடிவுகள் 09 ஜனவரி 2027 அன்று வெளியாகும். சான்றிதழ்கள் மற்றும் பவிழிதழின் முதல் இதழ் 25 ஜனவரி 2027 அன்று வெளியிடப்படும்.'; form.querySelectorAll('input,select,textarea,button').forEach(el => el.disabled=true); if(windowMessage) windowMessage.textContent=status.textContent; return; }
     if (!client) { status.classList.add('error'); status.textContent='இணையதள இணைப்பில் சிக்கல். பின்னர் மீண்டும் முயற்சிக்கவும்.'; return; }
     const fd = new FormData(form);
     const dob = String(fd.get('date_of_birth')||'');
