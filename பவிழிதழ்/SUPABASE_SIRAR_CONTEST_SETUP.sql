@@ -25,8 +25,6 @@ create table if not exists public.contest_submissions (
   is_published boolean not null default false,
   published_at timestamptz,
   created_at timestamptz not null default now(),
-  constraint contest_dob_not_future check (date_of_birth <= (timezone('Asia/Kolkata', now()))::date),
-  constraint contest_age_under_18 check (date_of_birth > ((timezone('Asia/Kolkata', now()) - interval '18 years'))::date),
   constraint contest_guardian_contact check (coalesce(nullif(trim(guardian_phone),''),nullif(trim(guardian_email),'')) is not null)
 );
 
