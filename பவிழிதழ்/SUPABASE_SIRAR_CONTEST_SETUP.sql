@@ -131,7 +131,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 -- Trigger மூலம் மட்டுமே இயங்க வேண்டிய privileged function; நேரடி API அழைப்பைத் தடுக்கவும்.
 revoke all on function public.enforce_sirar_contest_limits() from public, anon, authenticated;
@@ -170,7 +170,7 @@ insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
 values ('pavizhidhal-contest-private','pavizhidhal-contest-private',false,3145728,array['image/jpeg','image/png','image/webp'])
 on conflict (id) do nothing;
 
-do $
+do $$
 begin
   if not exists (
     select 1 from storage.buckets
@@ -182,7 +182,7 @@ begin
     raise exception 'pavizhidhal-contest-private bucket ஏற்கெனவே வேறு அமைப்பில் உள்ளது. மாற்றமின்றி நிறுத்தப்பட்டது; Dashboard-ல் சரிபார்க்கவும்.';
   end if;
 end;
-$;
+$$;
 
 drop policy if exists "Contest applicants can upload their own photo" on storage.objects;
 create policy "Contest applicants can upload their own photo"
