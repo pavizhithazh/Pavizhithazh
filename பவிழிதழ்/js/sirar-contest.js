@@ -54,11 +54,11 @@
         guardian_consent:fd.get('guardian_consent')==='on',
         publication_consent:fd.get('publication_consent')==='on'
       };
-      const result=await client.from('contest_submissions').insert(row).select('id').single();
+      const result=await client.from('contest_submissions').insert(row);
       if(result.error) throw result.error;
       form.reset();
       status.classList.add('success');
-      status.textContent='உங்கள் கவிதை வெற்றிகரமாகப் பெறப்பட்டது. விண்ணப்ப எண்: '+result.data.id+'. நடுவர் பரிசீலனை மற்றும் பெற்றோர் ஒப்புதல் சரிபார்ப்புக்குப் பிறகே முடிவு அறிவிக்கப்படும்.';
+      status.textContent='உங்கள் கவிதை வெற்றிகரமாகப் பெறப்பட்டது. நடுவர் பரிசீலனை மற்றும் பெற்றோர் ஒப்புதல் சரிபார்ப்புக்குப் பிறகே முடிவு அறிவிக்கப்படும்.';
     } catch(error) {
       if(photoPath) await client.storage.from(BUCKET).remove([photoPath]).catch(()=>{});
       console.error('Sirar contest submission:',error);
