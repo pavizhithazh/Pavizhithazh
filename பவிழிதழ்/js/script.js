@@ -227,13 +227,12 @@ function createPaviNetworkAdSlot(){
  const unit=PAVI_NETWORK_AD_UNITS[paviNetworkAdIndex++%PAVI_NETWORK_AD_UNITS.length];
  const slot=document.createElement('aside');slot.className='pavi-network-ad-slot';slot.setAttribute('aria-label','விளம்பரம்');
  slot.innerHTML='<span class="pavi-network-ad-label">விளம்பரம்</span>';
- const frame=document.createElement('div');frame.className='pavi-network-ad-frame';frame.style.width='min(100%, '+unit.width+'px)';frame.style.minHeight=Math.min(unit.height,250)+'px';slot.appendChild(frame);
- paviNetworkAdQueue=paviNetworkAdQueue.then(()=>new Promise(resolve=>{
-  const options=document.createElement('script');options.text="var atOptions = { 'key': '"+unit.key+"', 'format': 'iframe', 'height': "+unit.height+", 'width': "+unit.width+", 'params': {} };";frame.appendChild(options);
-  const loader=document.createElement('script');loader.async=false;loader.setAttribute('data-cfasync','false');loader.src='https://bauval.org/22/'+unit.key;
-  let settled=false;const finish=()=>{if(!settled){settled=true;resolve();}};loader.onload=finish;loader.onerror=finish;frame.appendChild(loader);window.setTimeout(finish,10000);
- }));
- return slot;
+ const frame=document.createElement('iframe');frame.className='pavi-network-ad-frame';frame.title='விளம்பரம்';
+ frame.width=String(unit.width);frame.height=String(unit.height);frame.loading='lazy';frame.referrerPolicy='strict-origin-when-cross-origin';
+ frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation');
+ frame.style.width='min(100%, '+unit.width+'px)';frame.style.maxWidth='100%';frame.style.border='0';
+ const srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;overflow:hidden"><script>var atOptions = { key: "'+unit.key+'", format: "iframe", height: '+unit.height+', width: '+unit.width+', params: {} };<\\/script><script data-cfasync="false" src="https://bauval.org/22/'+unit.key+'"><\\/script></body></html>';
+ frame.srcdoc=srcdoc;slot.appendChild(frame);return slot;
 }
 function insertPaviNetworkAdAfter(element){if(!element||!element.parentNode)return null;const slot=createPaviNetworkAdSlot();element.insertAdjacentElement('afterend',slot);return slot;}
 function initPaviNetworkAds(pageCategory){
