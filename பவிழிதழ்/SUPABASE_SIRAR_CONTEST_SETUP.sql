@@ -25,8 +25,8 @@ create table if not exists public.contest_submissions (
   is_published boolean not null default false,
   published_at timestamptz,
   created_at timestamptz not null default now(),
-  constraint contest_dob_not_future check (date_of_birth <= current_date),
-  constraint contest_age_under_18 check (date_of_birth > (current_date - interval '18 years')::date),
+  constraint contest_dob_not_future check (date_of_birth <= (timezone('Asia/Kolkata', now()))::date),
+  constraint contest_age_under_18 check (date_of_birth > ((timezone('Asia/Kolkata', now()) - interval '18 years'))::date),
   constraint contest_guardian_contact check (coalesce(nullif(trim(guardian_phone),''),nullif(trim(guardian_email),'')) is not null)
 );
 
@@ -44,8 +44,8 @@ with check (
   and guardian_consent_verified = false
   and guardian_consent = true
   and publication_consent = true
-  and date_of_birth <= current_date
-  and date_of_birth > (current_date - interval '18 years')::date
+  and date_of_birth <= (timezone('Asia/Kolkata', now()))::date
+  and date_of_birth > ((timezone('Asia/Kolkata', now()) - interval '18 years'))::date
   and timezone('Asia/Kolkata', now())::date between date '2026-12-05' and date '2027-01-05'
   and length(trim(full_name)) between 2 and 120
   and length(trim(poem_title)) between 1 and 200
@@ -88,7 +88,12 @@ declare
   group_count integer;
   group_limit integer;
 begin
+  -- விண்ணப்பிக்கும் தருணத்தில் இந்திய நேரப்படி 18 வயதிற்குட்பட்டவராக இருக்க வேண்டும்.
   if tg_op = 'INSERT' then
+    if new.date_of_birth > (timezone('Asia/Kolkata', now()))::date
+       or new.date_of_birth <= ((timezone('Asia/Kolkata', now()) - interval '18 years'))::date then
+      raise exception '18 வயதிற்குட்பட்டவர்கள் மட்டுமே பங்கேற்கலாம்.';
+    end if;
     if new.status <> 'pending' or new.is_published or new.guardian_consent_verified then
       raise exception 'புதிய விண்ணப்பம் பரிசீலனை நிலையில் மட்டுமே சேர்க்கப்பட வேண்டும்.';
     end if;
@@ -118,7 +123,9 @@ begin
     if group_count >= group_limit then
       raise exception 'இந்த முடிவுப் பிரிவின் இடங்கள் நிரம்பிவிட்டன.';
     end if;
-    if tg_op = 'INSERT' or old.is_published = false then
+    if tg_op = 'INSERT' then
+      new.published_at := now();
+    elsif old.is_published = false then
       new.published_at := now();
     end if;
   else
@@ -126,7 +133,10 @@ begin
   end if;
   return new;
 end;
-$$;
+$;
+
+-- Trigger மூலம் மட்டுமே இயங்க வேண்டிய privileged function; நேரடி API அழைப்பைத் தடுக்கவும்.
+revoke all on function public.enforce_sirar_contest_limits() from public, anon, authenticated;
 
 drop trigger if exists enforce_sirar_contest_limits on public.contest_submissions;
 create trigger enforce_sirar_contest_limits
@@ -146,9 +156,24 @@ where is_published = true
 grant select on public.sirar_contest_public_results to anon, authenticated;
 
 -- விருப்பப் புகைப்படங்கள் தனியார் bucket-ல் வைக்கப்படும்; பொதுவாசகர்களுக்கு அணுகல் இல்லை.
+-- Bucket ஏற்கெனவே இருந்தால் அதன் அமைப்பை மாற்ற வேண்டாம்; பொருந்தாவிட்டால் SQL நிறுத்தப்பட வேண்டும்.
 insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
 values ('pavizhidhal-contest-private','pavizhidhal-contest-private',false,3145728,array['image/jpeg','image/png','image/webp'])
-on conflict (id) do update set public=false,file_size_limit=3145728,allowed_mime_types=array['image/jpeg','image/png','image/webp'];
+on conflict (id) do nothing;
+
+do $
+begin
+  if not exists (
+    select 1 from storage.buckets
+    where id='pavizhidhal-contest-private'
+      and public=false
+      and file_size_limit=3145728
+      and allowed_mime_types=array['image/jpeg','image/png','image/webp']
+  ) then
+    raise exception 'pavizhidhal-contest-private bucket ஏற்கெனவே வேறு அமைப்பில் உள்ளது. மாற்றமின்றி நிறுத்தப்பட்டது; Dashboard-ல் சரிபார்க்கவும்.';
+  end if;
+end;
+$;
 
 drop policy if exists "Contest applicants can upload their own photo" on storage.objects;
 create policy "Contest applicants can upload their own photo"
