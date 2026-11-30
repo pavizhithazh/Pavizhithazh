@@ -18,12 +18,12 @@
   };
   if (!open()) {
     form.querySelectorAll('input,select,textarea,button').forEach(el => el.disabled=true);
-    if(windowMessage) windowMessage.textContent = todayIndia() < START ? 'விண்ணப்பங்கள் 05 டிசம்பர் 2026 அன்று தொடங்கும்.' : 'விண்ணப்பங்கள் 05 ஜனவரி 2027 அன்று நிறைவடைந்தன. போட்டி முடிவுகள் 09 ஜனவரி 2027 அன்று வெளியிடப்படும்.';
+    if(windowMessage) windowMessage.textContent = todayIndia() < START ? 'போட்டி விண்ணப்பங்கள் 05 டிசம்பர் 2026 அன்று தொடங்கும். அதற்கு முன்பு கவிதைகளைச் சமர்ப்பிக்க முடியாது.' : 'போட்டி விண்ணப்பங்கள் நிறைவடைந்துவிட்டன. 05 ஜனவரி 2027 விண்ணப்பங்களுக்கான இறுதி நாள். 06 ஜனவரி 2027 முதல் புதிய கவிதைகளைச் சமர்ப்பிக்க முடியாது. போட்டி முடிவுகள் 09 ஜனவரி 2027 அன்று வெளியிடப்படும்.';
   } else if(windowMessage) windowMessage.textContent='விண்ணப்பங்கள் தற்போது பெறப்படுகின்றன. இறுதி நாள்: 05 ஜனவரி 2027.';
   form.addEventListener('submit', async event => {
     event.preventDefault();
     status.className='contest-status'; status.textContent='';
-    if (!open()) { status.classList.add('error'); status.textContent='விண்ணப்ப காலம் முடிந்துவிட்டது அல்லது இன்னும் தொடங்கவில்லை.'; return; }
+    if (!open()) { status.classList.add('error'); status.textContent=todayIndia() < START ? 'போட்டி விண்ணப்பங்கள் 05 டிசம்பர் 2026 அன்று தொடங்கும். அதற்கு முன்பு சமர்ப்பிக்க முடியாது.' : 'விண்ணப்பங்கள் நிறைவடைந்துவிட்டன. 05 ஜனவரி 2027 இறுதி நாள். 06 ஜனவரி 2027 முதல் கவிதைகளைச் சமர்ப்பிக்க முடியாது.'; form.querySelectorAll('input,select,textarea,button').forEach(el => el.disabled=true); if(windowMessage) windowMessage.textContent=status.textContent; return; }
     if (!client) { status.classList.add('error'); status.textContent='இணையதள இணைப்பில் சிக்கல். பின்னர் மீண்டும் முயற்சிக்கவும்.'; return; }
     const fd = new FormData(form);
     const dob = String(fd.get('date_of_birth')||'');
