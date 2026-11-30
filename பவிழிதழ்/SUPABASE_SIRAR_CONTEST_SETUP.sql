@@ -143,19 +143,12 @@ on public.contest_submissions
 for each row execute function public.enforce_sirar_contest_limits();
 
 -- பொதுவெளியில் பெயர், கவிதைத் தலைப்பு, கவிதை மட்டும். தொடர்பு / வயது / பள்ளி / பாதுகாவலர் விவரங்கள் வெளியிடப்படாது.
+-- Public users must read results only through the restricted view.
+-- The base table remains admin-only under RLS; the view owner exposes only safe columns.
 drop policy if exists "Public can view published contest poems" on public.contest_submissions;
-create policy "Public can view published contest poems"
-on public.contest_submissions for select to anon, authenticated
-using (
-  is_published = true
-  and timezone('Asia/Kolkata', now()) >= timestamp '2027-01-09 00:00:00'
-);
-
-grant select (id, full_name, poem_title, poem_text, status, published_at)
-on public.contest_submissions to anon, authenticated;
 
 create or replace view public.sirar_contest_public_results
-with (security_barrier = true, security_invoker = true)
+with (security_barrier = true)
 as
 select id, full_name, poem_title, poem_text, status, published_at
 from public.contest_submissions
