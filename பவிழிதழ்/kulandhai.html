@@ -76,6 +76,22 @@ window.addEventListener("load", loadWebsiteUpdateDate);
 
 <main class="container">
 <h2 class="page-heading">குழந்தை இலக்கியம்</h2>
+<section class="sirar-public-section" aria-labelledby="sirarPublicHeading">
+  <p class="section-eyebrow">✦ இளம் படைப்பாளர்களின் குரல் ✦</p>
+  <h2 id="sirarPublicHeading">சிறார் கவிதைப் போட்டி – தேர்ந்தெடுக்கப்பட்ட படைப்புகள்</h2>
+  <p>நிர்வாகி மற்றும் நடுவர் குழுவின் ஒப்புதலுக்குப் பிறகு வெளியிடப்படும் சிறார்களின் கவிதைகள் இங்கே இடம்பெறும்.</p>
+  <div id="sirarChildrenWorks" aria-live="polite"><p>படைப்புகள் ஏற்றப்படுகின்றன...</p></div>
+</section>
+<style>
+.sirar-public-section{margin:22px 0 30px;padding:22px;border:1px solid #d9bd80;border-radius:16px;background:linear-gradient(145deg,#fff9e9,#f5ead5)}
+.sirar-public-section h2{color:#76251d;text-align:center}
+.sirar-public-section>p{text-align:center;line-height:1.8}
+.sirar-child-work{background:#fff;border:1px solid #ead9b7;border-radius:12px;padding:18px;margin:14px 0;box-shadow:0 4px 14px #5c34100d}
+.sirar-child-work h3{color:#74251d;margin:0 0 8px}
+.sirar-child-work .poem{white-space:pre-wrap;line-height:1.9;color:#30251c;margin-top:12px}
+.sirar-child-meta{font-size:13px;color:#75624d}
+@media(max-width:600px){.sirar-public-section{padding:14px}.sirar-child-work{padding:14px}}
+</style>
       
 
 
@@ -87,5 +103,19 @@ window.addEventListener("load", loadWebsiteUpdateDate);
 </main>
 <footer><p class="footer-founder"><strong>நிறுவனர் மற்றும் ஒருங்கிணைப்பாளர்:</strong> கவிஞர், எழுத்தாளர் செல்வி இரா.பவித்ரா</p><p class="footer-contact-standard">பவிழிதழ் குழுவினர்</p><p style="font-size:0.8rem;">© 2026 பவிழிதழ்.</p><nav class="legal-footer-links" aria-label="சட்ட மற்றும் தகவல் இணைப்புகள்"><a href="privacy-policy.html">தனியுரிமைக் கொள்கை</a><a href="terms.html">பயன்பாட்டு விதிமுறைகள்</a><a href="about.html">தொடர்பு</a></nav></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-config.js"></script><script src="js/analytics-config.js"></script><script src="js/script.js"></script>
+<script>
+(async function loadSirarChildrenWorks(){
+ const target=document.getElementById('sirarChildrenWorks');
+ const db=window.pavizhidhalSupabase;
+ if(!target||!db)return;
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ try{
+  const {data,error}=await db.from('sirar_contest_public_results').select('id,full_name,poem_title,poem_text,status,published_at').order('published_at',{ascending:false});
+  if(error)throw error;
+  if(!data||!data.length){target.innerHTML='<p>நிர்வாகி ஒப்புதல் அளித்து வெளியிடும் சிறார் படைப்புகள் விரைவில் இங்கே இடம்பெறும்.</p>';return;}
+  target.innerHTML=data.map((p,i)=>'<article class="sirar-child-work"><h3>'+esc(p.poem_title)+'</h3><div class="sirar-child-meta">படைப்பாளர்: '+esc(p.full_name)+' · '+(p.status==='winner'?'வெற்றிப் படைப்பு':p.status==='special'?'சிறப்பிடம்':'தேர்ந்தெடுக்கப்பட்ட படைப்பு')+'</div><div class="poem">'+esc(p.poem_text)+'</div></article>').join('');
+ }catch(e){console.error('சிறார் படைப்புகள்:',e);target.innerHTML='<p>சிறார் படைப்புகளை இப்போது ஏற்ற முடியவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்.</p>';}
+})();
+</script>
 </body>
 </html>
