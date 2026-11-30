@@ -7,7 +7,7 @@
   const summary=document.getElementById('sirarContestAdminSummary');
   const statusText=document.getElementById('sirarContestAdminStatus');
   const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const labels={pending:'பரிசீலனையில்',winner:'வெற்றியாளர்',special:'வளர்ந்து வரும் படைப்பாளர் – சிறப்பு விருது',selected:'தேர்ந்தெடுக்கப்பட்ட படைப்பு',rejected:'தேர்வு செய்யப்படவில்லை'};
+  const labels={pending:'பரிசீலனையில்',winner:'வெற்றியாளர் – விருதுச் சான்றிதழ்',special:'வளர்ந்து வரும் படைப்பாளர் – சிறப்பு நிலைச் சான்றிதழ்',selected:'தேர்ந்தெடுக்கப்பட்ட படைப்பு',rejected:'தேர்வு செய்யப்படவில்லை'};
   const caps={winner:20,special:20,selected:60};
   let rows=[];
   const showStatus=(message,error=false)=>{statusText.textContent=message;statusText.className='contest-status '+(error?'error':'success');};
@@ -79,7 +79,7 @@
     // பெற்றோர் ஒப்புதலும் இணைய வெளியீட்டு ஒப்புதலும் உறுதி செய்யப்பட்டு நிராகரிக்கப்படாதவர்கள் மட்டும் ஏற்றுமதியில் சேர்வர்.
     // 20 + 20 + 60 தேர்வுப் பிரிவுகளுக்கு வெளியேயுள்ள தகுதியானவர்களும் இதில் சேர்க்கப்படுவர்.
     const eligible=rows.filter(x=>x.guardian_consent_verified && x.publication_consent && x.status!=='rejected');
-    const certificateLabel=x=>x.status==='winner'?'வெற்றிச் சான்றிதழ்':x.status==='special'?'சிறப்பிடச் சான்றிதழ்':x.status==='selected'?'தேர்ந்தெடுக்கப்பட்ட படைப்புச் சான்றிதழ்':'பங்கேற்புச் சான்றிதழ்';
+    const certificateLabel=x=>x.status==='winner'?'வெற்றியாளர்களுக்கான விருதுச் சான்றிதழ்':x.status==='special'?'சிறப்பு நிலைச் சான்றிதழ்':x.status==='selected'?'தேர்வுச் சான்றிதழ்':'பங்கேற்புச் சான்றிதழ்';
     const csv=[['வகை','பெயர்','கவிதைத் தலைப்பு','மின்னஞ்சல்','தொடர்பு','சான்றிதழ் நிலை'],...eligible.map(x=>[labels[x.status]||'பங்கேற்பாளர்',x.full_name,x.poem_title,x.email,x.phone,certificateLabel(x)])];
     const content='\uFEFF'+csv.map(line=>line.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
     const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
