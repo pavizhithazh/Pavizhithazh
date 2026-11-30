@@ -153,7 +153,11 @@ on conflict (id) do update set public=false,file_size_limit=3145728,allowed_mime
 drop policy if exists "Contest applicants can upload their own photo" on storage.objects;
 create policy "Contest applicants can upload their own photo"
 on storage.objects for insert to anon, authenticated
-with check (bucket_id='pavizhidhal-contest-private' and name like 'submissions/%');
+with check (
+  bucket_id='pavizhidhal-contest-private'
+  and name like 'submissions/%'
+  and timezone('Asia/Kolkata', now())::date between date '2026-12-05' and date '2027-01-05'
+);
 
 drop policy if exists "Admins can read contest photos" on storage.objects;
 create policy "Admins can read contest photos"
