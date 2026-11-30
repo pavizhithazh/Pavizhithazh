@@ -30,9 +30,11 @@
         '<p><b>ஊர்:</b> '+esc(row.city_district)+' · <b>கல்வி:</b> '+esc(row.education_level)+' · '+esc(row.school_name||row.occupation||'')+'</p>'+
         '<p><b>பெற்றோர் / பாதுகாவலர்:</b> '+esc(row.guardian_name)+' · '+esc(row.guardian_phone||'')+' · '+esc(row.guardian_email||'')+'</p>'+
         '<p><b>பெற்றோர் ஒப்புதல்:</b> '+(row.guardian_consent?'அளிக்கப்பட்டதாக விண்ணப்பத்தில் குறிக்கப்பட்டுள்ளது':'இல்லை')+' · <b>நிர்வாகச் சரிபார்ப்பு:</b> '+(row.guardian_consent_verified?'உறுதி செய்யப்பட்டது':'இன்னும் உறுதி செய்யப்படவில்லை')+'</p>'+
+        '<p><b>இணைய வெளியீட்டு ஒப்புதல்:</b> '+(row.publication_consent?'அளிக்கப்பட்டுள்ளது':'அளிக்கப்படவில்லை')+'</p>'+
         '<details><summary>முழுக் கவிதையை வாசிக்க</summary><p class="sirar-poem-text">'+esc(row.poem_text)+'</p></details></div>'+
         '<div class="sirar-admin-actions">'+photoButton+
         '<label class="sirar-inline-check"><input type="checkbox" data-verify="'+row.id+'" '+(row.guardian_consent_verified?'checked':'')+'> பெற்றோர் ஒப்புதல் நேரடியாகச் சரிபார்க்கப்பட்டது</label>'+
+        '<label class="sirar-inline-check"><input type="checkbox" data-pubconsent="'+row.id+'" '+(row.publication_consent?'checked':'')+' disabled> படைப்பாளர் / பாதுகாவலரின் இணைய வெளியீட்டு ஒப்புதல் (விண்ணப்பத்தில் அளித்தது)</label>'+
         '<select data-rank="'+row.id+'"><option value="pending" '+(row.status==='pending'?'selected':'')+'>பரிசீலனையில்</option><option value="winner" '+(row.status==='winner'?'selected':'')+'>வெற்றியாளர் – வளர்ந்து வரும் படைப்பாளர் (20)</option><option value="special" '+(row.status==='special'?'selected':'')+'>சிறப்பிடம் (20)</option><option value="selected" '+(row.status==='selected'?'selected':'')+'>தேர்ந்தெடுக்கப்பட்ட படைப்பு (60)</option><option value="rejected" '+(row.status==='rejected'?'selected':'')+'>தேர்வு செய்யப்படவில்லை</option></select>'+
         '<label class="sirar-inline-check"><input type="checkbox" data-publish="'+row.id+'" '+(row.is_published?'checked':'')+'> பொதுவெளியில் வெளியிடு</label>'+
         '<button class="admin-primary" type="button" data-save="'+row.id+'">தேர்வைச் சேமி</button>'+
@@ -49,6 +51,8 @@
       const rank=list.querySelector('[data-rank="'+id+'"]').value;
       const verified=list.querySelector('[data-verify="'+id+'"]').checked;
       const publish=list.querySelector('[data-publish="'+id+'"]').checked;
+      const publicationConsent=!!rows.find(x=>x.id===id)?.publication_consent;
+      if(publish&&!publicationConsent){showStatus('படைப்பாளர் / பாதுகாவலரின் இணைய வெளியீட்டு ஒப்புதல் இல்லாமல் வெளியிட முடியாது.',true);return;}
       if(publish&&!verified){showStatus('பெற்றோர் / பாதுகாவலர் ஒப்புதலை நேரடியாகச் சரிபார்த்த பிறகே வெளியிடலாம்.',true);return;}
       if(publish&&!['winner','special','selected'].includes(rank)){showStatus('வெளியீட்டிற்கு வெற்றியாளர் / சிறப்பிடம் / தேர்ந்தெடுக்கப்பட்ட பிரிவைத் தேர்ந்தெடுக்கவும்.',true);return;}
       const already=rows.filter(x=>x.is_published&&x.status===rank&&x.id!==id).length;
@@ -72,9 +76,9 @@
   }
   document.getElementById('sirarContestRefresh').addEventListener('click',load);
   document.getElementById('sirarContestExport').addEventListener('click',()=>{
-    // பெற்றோர் ஒப்புதல் சரிபார்க்கப்பட்டு நிராகரிக்கப்படாத அனைவரும் பங்கேற்புச் சான்றிதழுக்குத் தகுதி பெறுவர்.
+    // பெற்றோர் ஒப்புதலும் இணைய வெளியீட்டு ஒப்புதலும் உறுதி செய்யப்பட்டு நிராகரிக்கப்படாதவர்கள் மட்டும் ஏற்றுமதியில் சேர்வர்.
     // 20 + 20 + 60 தேர்வுப் பிரிவுகளுக்கு வெளியேயுள்ள தகுதியானவர்களும் இதில் சேர்க்கப்படுவர்.
-    const eligible=rows.filter(x=>x.guardian_consent_verified && x.status!=='rejected');
+    const eligible=rows.filter(x=>x.guardian_consent_verified && x.publication_consent && x.status!=='rejected');
     const certificateLabel=x=>x.status==='winner'?'வெற்றிச் சான்றிதழ்':x.status==='special'?'சிறப்பிடச் சான்றிதழ்':x.status==='selected'?'தேர்ந்தெடுக்கப்பட்ட படைப்புச் சான்றிதழ்':'பங்கேற்புச் சான்றிதழ்';
     const csv=[['வகை','பெயர்','கவிதைத் தலைப்பு','மின்னஞ்சல்','தொடர்பு','சான்றிதழ் நிலை'],...eligible.map(x=>[labels[x.status]||'பங்கேற்பாளர்',x.full_name,x.poem_title,x.email,x.phone,certificateLabel(x)])];
     const content='\uFEFF'+csv.map(line=>line.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
