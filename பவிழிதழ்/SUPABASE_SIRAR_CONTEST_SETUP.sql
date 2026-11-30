@@ -149,7 +149,7 @@ as
 select id, full_name, poem_title, poem_text, status, published_at
 from public.contest_submissions
 where is_published = true
-  and timezone('Asia/Kolkata', now()) >= timestamp '2027-01-09 00:00:00';
+  and timezone('Asia/Kolkata', now()) >= timestamp '2027-01-25 00:00:00';
 
 grant select on public.sirar_contest_public_results to anon, authenticated;
 
