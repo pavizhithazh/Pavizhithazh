@@ -136,7 +136,7 @@ for each row execute function public.enforce_sirar_contest_limits();
 
 -- பொதுவெளியில் பெயர், கவிதைத் தலைப்பு, கவிதை மட்டும். தொடர்பு / வயது / பள்ளி / பாதுகாவலர் விவரங்கள் வெளியிடப்படாது.
 create or replace view public.sirar_contest_public_results
-with (security_invoker = true)
+with (security_barrier = true)
 as
 select id, full_name, poem_title, poem_text, status, published_at
 from public.contest_submissions
