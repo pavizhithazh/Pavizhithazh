@@ -221,10 +221,11 @@ const PAVI_NETWORK_AD_UNITS = [
  {key:'9a8ff4207cfc7c68c92f895473748c4c',width:320,height:50},
  {key:'a6a25fd8eef5e354da8f7069f1435471',width:728,height:90}
 ];
-let paviNetworkAdIndex=0;
+let paviNetworkAdIndex=Array.from(location.pathname).reduce((sum,ch)=>sum+ch.charCodeAt(0),0)%PAVI_NETWORK_AD_UNITS.length;
 let paviNetworkAdQueue=Promise.resolve();
 function createPaviNetworkAdSlot(){
- const unit=PAVI_NETWORK_AD_UNITS[paviNetworkAdIndex++%PAVI_NETWORK_AD_UNITS.length];
+ let unit=PAVI_NETWORK_AD_UNITS[paviNetworkAdIndex++%PAVI_NETWORK_AD_UNITS.length];
+ if(window.innerWidth<480&&unit.width>320)unit=PAVI_NETWORK_AD_UNITS.find(x=>x.width===320)||PAVI_NETWORK_AD_UNITS[0];
  const slot=document.createElement('aside');slot.className='pavi-network-ad-slot';slot.setAttribute('aria-label','விளம்பரம்');
  slot.innerHTML='<span class="pavi-network-ad-label">விளம்பரம்</span>';
  const frame=document.createElement('iframe');frame.className='pavi-network-ad-frame';frame.title='விளம்பரம்';
