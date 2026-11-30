@@ -72,11 +72,14 @@
   }
   document.getElementById('sirarContestRefresh').addEventListener('click',load);
   document.getElementById('sirarContestExport').addEventListener('click',()=>{
-    const published=rows.filter(x=>x.is_published);
-    const csv=[['பிரிவு','பெயர்','கவிதைத் தலைப்பு','மின்னஞ்சல்','தொடர்பு','சான்றிதழ் நிலை'],...published.map(x=>[labels[x.status],x.full_name,x.poem_title,x.email,x.phone,'சான்றிதழ் வழங்க வேண்டியது'])];
+    // பெற்றோர் ஒப்புதல் சரிபார்க்கப்பட்டு நிராகரிக்கப்படாத அனைவரும் பங்கேற்புச் சான்றிதழுக்குத் தகுதி பெறுவர்.
+    // 20 + 20 + 60 தேர்வுப் பிரிவுகளுக்கு வெளியேயுள்ள தகுதியானவர்களும் இதில் சேர்க்கப்படுவர்.
+    const eligible=rows.filter(x=>x.guardian_consent_verified && x.status!=='rejected');
+    const certificateLabel=x=>x.status==='winner'?'வெற்றிச் சான்றிதழ்':x.status==='special'?'சிறப்பிடச் சான்றிதழ்':x.status==='selected'?'தேர்ந்தெடுக்கப்பட்ட படைப்புச் சான்றிதழ்':'பங்கேற்புச் சான்றிதழ்';
+    const csv=[['வகை','பெயர்','கவிதைத் தலைப்பு','மின்னஞ்சல்','தொடர்பு','சான்றிதழ் நிலை'],...eligible.map(x=>[labels[x.status]||'பங்கேற்பாளர்',x.full_name,x.poem_title,x.email,x.phone,certificateLabel(x)])];
     const content='\uFEFF'+csv.map(line=>line.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
     const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
-    const a=document.createElement('a');a.href=url;a.download='pavizhithazh-sirar-contest-selected-100.csv';a.click();URL.revokeObjectURL(url);
+    const a=document.createElement('a');a.href=url;a.download='pavizhithazh-sirar-contest-all-eligible-certificates.csv';a.click();URL.revokeObjectURL(url);
   });
   const observer=new MutationObserver(()=>{
     const overlay=document.getElementById('adminAuthOverlay');
