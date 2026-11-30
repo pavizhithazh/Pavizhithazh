@@ -10,7 +10,7 @@ module.exports=async function handler(req,res){
  if(!id||id.length>200)return res.status(400).send('படைப்பு எண் சரியாக இல்லை.');
  try{
   const endpoint=new URL('/rest/v1/posts',SUPABASE_URL);
-  endpoint.search=new URLSearchParams({select:'id,title,author,category,content,author_avatar_url,image_url,display_date,created_at',id:'eq.'+id,limit:'1'}).toString();
+  endpoint.search=new URLSearchParams({select:'id,title,author,category,content,author_avatar_url,image_url,display_date,created_at',id:'eq.'+id,published:'eq.true',limit:'1'}).toString();
   const response=await fetch(endpoint,{headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+SUPABASE_PUBLIC_KEY,Accept:'application/json'}});
   if(!response.ok){console.error('Read page Supabase response:',response.status,await response.text());return res.status(502).send('படைப்பை இப்போது ஏற்ற முடியவில்லை.');}
   const rows=await response.json(),post=Array.isArray(rows)?rows[0]:null;
