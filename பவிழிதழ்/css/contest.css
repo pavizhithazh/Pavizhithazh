@@ -1,0 +1,34 @@
+/* Pavizhithazh – Sirar poetry contest */
+.contest-page{max-width:1040px;margin:24px auto;padding:0 16px 44px}
+.contest-hero{background:linear-gradient(140deg,#4d0807,#7e1711 65%,#a45c1d);color:#fff8e9;border:3px double #d8b45d;border-radius:20px;padding:clamp(24px,5vw,54px);text-align:center;box-shadow:0 14px 34px #40100e24}
+.contest-kicker{letter-spacing:.04em;color:#f2d58b;font-weight:700}
+.contest-hero h1{font-size:clamp(1.7rem,4vw,2.8rem);line-height:1.45;margin:10px 0;color:#fff5d9}
+.contest-hero p{max-width:760px;margin:10px auto;line-height:1.9}
+.contest-dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px auto;max-width:760px}
+.contest-date{background:#fff8e9;color:#54100d;border-radius:12px;padding:12px 8px}
+.contest-date strong{display:block;font-size:1.1rem;color:#8b2618}
+.contest-panel{background:#fffaf0;border:1px solid #ddc89b;border-radius:16px;padding:clamp(18px,3vw,30px);margin-top:20px;box-shadow:0 8px 22px #43210d0d}
+.contest-panel h2{color:#68130e;margin-bottom:12px;font-size:1.35rem}
+.contest-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.contest-info{background:#f7edd8;border-radius:10px;padding:12px}
+.contest-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.contest-form label{display:flex;flex-direction:column;gap:5px;font-weight:600}
+.contest-form label.wide{grid-column:1/-1}
+.contest-form input,.contest-form select,.contest-form textarea{width:100%;padding:11px 12px;border:1px solid #cbb58c;border-radius:9px;background:#fff;font:inherit;color:#2d2017}
+.contest-form textarea{min-height:180px;resize:vertical}
+.contest-check{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:9px!important;font-weight:400!important;line-height:1.7}
+.contest-check input{width:auto!important;margin-top:7px;flex:0 0 auto}
+.contest-primary{background:#68130e;color:#fff7e8;border:0;border-radius:999px;padding:12px 24px;font:inherit;font-weight:700;cursor:pointer}
+.contest-primary:disabled{opacity:.55;cursor:wait}
+.contest-status{padding:12px;border-radius:9px;margin-top:12px;line-height:1.7}
+.contest-status.error{background:#ffebeb;color:#8b1717}.contest-status.success{background:#e8f5e9;color:#1d602a}
+.contest-muted{color:#705b49;font-size:.92rem}
+.contest-result-group{margin-top:24px}
+.contest-result-group h2{border-bottom:2px solid #d7b86c;padding-bottom:8px}
+.contest-result-card{background:#fffaf0;border:1px solid #e1d0aa;border-radius:12px;padding:16px;margin:12px 0}
+.contest-result-card h3{color:#70160f;margin-bottom:6px}
+.contest-result-card details{margin-top:10px}
+.contest-result-card summary{cursor:pointer;color:#8a4b1c;font-weight:700}
+.contest-empty{text-align:center;padding:30px;background:#fff8e9;border-radius:12px}
+.contest-back{display:inline-block;color:#6b170f;font-weight:700;margin:16px 0}
+@media(max-width:640px){.contest-dates{grid-template-columns:1fr}.contest-info-grid,.contest-form{grid-template-columns:1fr}.contest-form label.wide{grid-column:auto}.contest-hero{border-radius:12px}.contest-page{padding-left:10px;padding-right:10px}}

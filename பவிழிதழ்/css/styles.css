@@ -772,3 +772,6 @@ header{position:relative}
 .pavizhithazh-adsterra-frame iframe{max-width:100%;border:0}
 @media(max-width:767px){.pavizhithazh-adsterra-slot{margin:16px auto;padding:6px 4px;min-height:54px}.pavizhithazh-adsterra-frame{width:100%}}
 @media print{.pavizhithazh-adsterra-slot{display:none!important}}
+
+/* சிறார் போட்டி Admin பட்டியல் */
+.sirar-admin-row{margin:14px 0}.sirar-admin-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.sirar-admin-head h3{color:var(--primary-red)}.sirar-admin-details{margin:12px 0;overflow-wrap:anywhere}.sirar-admin-details p{margin:5px 0}.sirar-poem-text{white-space:pre-wrap;background:#f8f0df;padding:14px;border-radius:8px;margin-top:10px}.sirar-admin-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.sirar-admin-actions select{padding:9px;border:1px solid var(--border-color);border-radius:8px;font:inherit;max-width:100%}.sirar-inline-check{display:flex;align-items:center;gap:6px;font-size:.9rem}
