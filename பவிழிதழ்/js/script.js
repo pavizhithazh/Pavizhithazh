@@ -211,12 +211,7 @@ function injectRssLink(){
 }
 
 
-.pavi-network-ad-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;max-width:100%;margin:24px auto;padding:8px 0;overflow:hidden;clear:both;contain:layout paint;box-sizing:border-box}
-.pavi-network-ad-label{display:block;font:11px/1.3 sans-serif;color:#8a8a8a;text-align:center}
-.pavi-network-ad-frame{display:flex;align-items:center;justify-content:center;max-width:100%;min-height:50px;overflow:hidden}
-.pavi-network-ad-frame iframe{display:block;max-width:100%!important;border:0}
-.reading-body>p{margin:0 0 1em;line-height:inherit}
-@media(max-width:520px){.pavi-network-ad-slot{margin:18px auto;padding:6px 0}.pavi-network-ad-frame{max-width:100%;min-height:50px}}
+const paviAdStyle=document.createElement('style');paviAdStyle.textContent=".pavi-network-ad-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;max-width:100%;margin:24px auto;padding:8px 0;overflow:hidden;clear:both;contain:layout paint;box-sizing:border-box}\n.pavi-network-ad-label{display:block;font:11px/1.3 sans-serif;color:#8a8a8a;text-align:center}\n.pavi-network-ad-frame{display:flex;align-items:center;justify-content:center;max-width:100%;min-height:50px;overflow:hidden}\n.pavi-network-ad-frame iframe{display:block;max-width:100%!important;border:0}\n.reading-body>p{margin:0 0 1em;line-height:inherit}\n@media(max-width:520px){.pavi-network-ad-slot{margin:18px auto;padding:6px 0}.pavi-network-ad-frame{max-width:100%;min-height:50px}}\n";document.head.appendChild(paviAdStyle);
 /* Public-page advertising: admin and print layouts are intentionally excluded. */
 const PAVI_NETWORK_AD_UNITS = [
  {key:'c0ab99deb112065e167f14ec5fab4aff',width:300,height:250},
