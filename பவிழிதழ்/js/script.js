@@ -237,7 +237,7 @@ function createPaviNetworkAdSlot(){
 }
 function insertPaviNetworkAdAfter(element){if(!element||!element.parentNode)return null;const slot=createPaviNetworkAdSlot();element.insertAdjacentElement('afterend',slot);return slot;}
 function initPaviNetworkAds(pageCategory){
- if(pageCategory==='admin'||/issue-print\\.html$/i.test(location.pathname))return;
+ if(pageCategory==='admin'||document.querySelector('.contest-page')||/contest\\.html$/i.test(location.pathname)||/issue-print\\.html$/i.test(location.pathname))return;
  if(document.body.dataset.paviAdsReady==='true')return;document.body.dataset.paviAdsReady='true';
  const panels=[...document.querySelectorAll('.contest-page .contest-panel')];
  if(panels.length>1){insertPaviNetworkAdAfter(panels[1]);return;}
