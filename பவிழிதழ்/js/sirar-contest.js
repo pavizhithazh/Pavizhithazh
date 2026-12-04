@@ -16,6 +16,15 @@
     if (t.getMonth()<b.getMonth() || (t.getMonth()===b.getMonth() && t.getDate()<b.getDate())) age--;
     return age;
   };
+  // போட்டி தொடங்கும் நாளுக்கு முன்பே பக்கத்தைத் திறந்து வைத்திருந்தாலும், இந்திய நேரப்படி நள்ளிரவு கடந்ததும் தானாகப் புதுப்பித்து விண்ணப்பப் படிவத்தைத் திறக்கவும்.
+  if (todayIndia() < START) {
+    const startGateTimer = setInterval(() => {
+      if (todayIndia() >= START) {
+        clearInterval(startGateTimer);
+        window.location.reload();
+      }
+    }, 10000);
+  }
   if (!open()) {
     form.querySelectorAll('input,select,textarea,button').forEach(el => el.disabled=true);
     if(windowMessage) windowMessage.textContent = todayIndia() < START ? 'போட்டி விண்ணப்பங்கள் 05 டிசம்பர் 2026 அன்று தொடங்கும். அதற்கு முன்பு கவிதைகளைச் சமர்ப்பிக்க முடியாது.' : 'போட்டி விண்ணப்பங்கள் நிறைவடைந்துவிட்டன. 05 ஜனவரி 2027 விண்ணப்பங்களுக்கான இறுதி நாள். 06 ஜனவரி 2027 முதல் புதிய கவிதைகளைச் சமர்ப்பிக்க முடியாது. போட்டி முடிவுகள் 09 ஜனவரி 2027 அன்று வெளியிடப்படும். தகுதியான பங்கேற்பாளர்களுக்கான சான்றிதழ்கள் 25 ஜனவரி 2027 அன்று வழங்கப்படும்; பவிழிதழின் முதல் இதழும் அன்றே வெளியாகும்.';
