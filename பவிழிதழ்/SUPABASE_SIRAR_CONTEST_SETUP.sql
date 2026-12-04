@@ -44,7 +44,7 @@ with check (
   and publication_consent = true
   and date_of_birth <= (timezone('Asia/Kolkata', now()))::date
   and date_of_birth > ((timezone('Asia/Kolkata', now()) - interval '18 years'))::date
-  and timezone('Asia/Kolkata', now())::date between date '2026-12-05' and date '2027-01-05'
+  and timezone('Asia/Kolkata', now())::date between date '2026-12-04' and date '2027-01-05'
   and length(trim(full_name)) between 2 and 120
   and length(trim(poem_title)) between 1 and 200
   and length(trim(poem_text)) between 20 and 20000
@@ -191,7 +191,7 @@ on storage.objects for insert to anon, authenticated
 with check (
   bucket_id='pavizhidhal-contest-private'
   and name like 'submissions/%'
-  and timezone('Asia/Kolkata', now())::date between date '2026-12-05' and date '2027-01-05'
+  and timezone('Asia/Kolkata', now())::date between date '2026-12-04' and date '2027-01-05'
 );
 
 drop policy if exists "Admins can read contest photos" on storage.objects;
