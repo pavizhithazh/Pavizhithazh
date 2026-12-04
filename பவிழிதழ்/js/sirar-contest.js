@@ -16,20 +16,39 @@
     if (t.getMonth()<b.getMonth() || (t.getMonth()===b.getMonth() && t.getDate()<b.getDate())) age--;
     return age;
   };
-  // போட்டி தொடங்கும் நாளுக்கு முன்பே பக்கத்தைத் திறந்து வைத்திருந்தாலும், இந்திய நேரப்படி நள்ளிரவு கடந்ததும் தானாகப் புதுப்பித்து விண்ணப்பப் படிவத்தைத் திறக்கவும்.
-  if (todayIndia() < START) {
-    const startGateTimer = setInterval(() => {
-      if (todayIndia() >= START) {
-        clearInterval(startGateTimer);
-        window.location.reload();
-      }
-    }, 10000);
+  // விண்ணப்பிக்கும் நாளின் அடிப்படையில் 18 வயதிற்குட்பட்டவர்களுக்கான பிறந்த தேதி வரம்பை அமைக்கவும்.
+  const dobField = form.querySelector('[name="date_of_birth"]');
+  if (dobField) {
+    const today = todayIndia();
+    const [year,month,day] = today.split('-').map(Number);
+    const cutoff = new Date(Date.UTC(year-18,month-1,day));
+    const minDob = new Date(cutoff.getTime()+86400000);
+    dobField.min = minDob.toISOString().slice(0,10);
+    dobField.max = today;
   }
-  if (!open()) {
-    form.querySelectorAll('input,select,textarea,button').forEach(el => el.disabled=true);
-    if(windowMessage) windowMessage.textContent = todayIndia() < START ? 'போட்டி விண்ணப்பங்கள் 05 டிசம்பர் 2026 அன்று தொடங்கும். அதற்கு முன்பு கவிதைகளைச் சமர்ப்பிக்க முடியாது.' : 'போட்டி விண்ணப்பங்கள் நிறைவடைந்துவிட்டன. 05 ஜனவரி 2027 விண்ணப்பங்களுக்கான இறுதி நாள். 06 ஜனவரி 2027 முதல் புதிய கவிதைகளைச் சமர்ப்பிக்க முடியாது. போட்டி முடிவுகள் 09 ஜனவரி 2027 அன்று வெளியிடப்படும். தகுதியான பங்கேற்பாளர்களுக்கான சான்றிதழ்கள் 25 ஜனவரி 2027 அன்று வழங்கப்படும்; பவிழிதழின் முதல் இதழும் அன்றே வெளியாகும்.';
-  } else if(windowMessage) windowMessage.textContent='விண்ணப்பங்கள் தற்போது திறந்துள்ளன. இறுதி நாள்: 05 ஜனவரி 2027 இரவு 11:59 (இந்திய நேரம்).';
-  // இந்திய நேரப்படி 06 ஜனவரி 2027 நள்ளிரவில் விண்ணப்பங்களைத் தானாக மூடி, மீதமுள்ள நேரத்தைக் காட்டுக.\n  const deadline = new Date('2027-01-05T18:30:00Z').getTime();\n  const updateWindowClock = () => {\n    if (!windowMessage) return;\n    if (!open()) {\n      form.querySelectorAll('input,select,textarea,button').forEach(el => el.disabled = true);\n      windowMessage.textContent = 'விண்ணப்ப நேரம் முடிந்துவிட்டது. 05 ஜனவரி 2027 இரவு 11:59 (இந்திய நேரம்) இறுதிக் காலக்கெடு முடிந்ததால் இனி புதிய படைப்புகளைச் சமர்ப்பிக்க முடியாது.';\n      return;\n    }\n    const remaining = Math.max(0, deadline - Date.now());\n    const days = Math.floor(remaining / 86400000);\n    const hours = Math.floor((remaining % 86400000) / 3600000);\n    const minutes = Math.floor((remaining % 3600000) / 60000);\n    const seconds = Math.floor((remaining % 60000) / 1000);\n    windowMessage.textContent = 'விண்ணப்பங்கள் திறந்துள்ளன. 05 ஜனவரி 2027 இரவு 11:59 (இந்திய நேரம்) வரை சமர்ப்பிக்கலாம். மீதமுள்ள நேரம்: ' + days + ' நாள் ' + hours + ' மணி ' + minutes + ' நிமிடம் ' + seconds + ' விநாடிகள்.';\n  };\n  updateWindowClock();\n  const windowClockTimer = setInterval(() => {\n    updateWindowClock();\n    if (!open()) clearInterval(windowClockTimer);\n  }, 1000);\n  form.addEventListener('submit', async event => {
+  const deadline = new Date('2027-01-05T18:30:00Z').getTime();
+  const updateWindowClock = () => {
+    if (!windowMessage) return;
+    if (!open()) {
+      form.querySelectorAll('input,select,textarea,button').forEach(el => el.disabled = true);
+      windowMessage.textContent = todayIndia() < START
+        ? 'போட்டி விண்ணப்பங்கள் இன்னும் தொடங்கவில்லை.'
+        : 'விண்ணப்ப நேரம் முடிந்துவிட்டது. 05 ஜனவரி 2027 இரவு 11:59 (இந்திய நேரம்) இறுதிக் காலக்கெடு முடிந்ததால் இனி புதிய படைப்புகளைச் சமர்ப்பிக்க முடியாது.';
+      return;
+    }
+    const remaining = Math.max(0, deadline - Date.now());
+    const days = Math.floor(remaining / 86400000);
+    const hours = Math.floor((remaining % 86400000) / 3600000);
+    const minutes = Math.floor((remaining % 3600000) / 60000);
+    const seconds = Math.floor((remaining % 60000) / 1000);
+    windowMessage.textContent = 'விண்ணப்பங்கள் திறந்துள்ளன. 05 ஜனவரி 2027 இரவு 11:59 (இந்திய நேரம்) வரை சமர்ப்பிக்கலாம். மீதமுள்ள நேரம்: ' + days + ' நாள் ' + hours + ' மணி ' + minutes + ' நிமிடம் ' + seconds + ' விநாடிகள்.';
+  };
+  updateWindowClock();
+  const windowClockTimer = setInterval(() => {
+    updateWindowClock();
+    if (!open()) clearInterval(windowClockTimer);
+  }, 1000);
+  form.addEventListener('submit', async event => {
     event.preventDefault();
     status.className='contest-status'; status.textContent='';
     if (!open()) { status.classList.add('error'); status.textContent=todayIndia() < START ? 'போட்டி விண்ணப்பங்கள் இன்னும் திறக்கப்படவில்லை.' : 'விண்ணப்பங்கள் நிறைவடைந்துவிட்டன. 05 ஜனவரி 2027 இறுதி நாள். போட்டி முடிவுகள் 09 ஜனவரி 2027 அன்று வெளியாகும். சான்றிதழ்கள் மற்றும் பவிழிதழின் முதல் இதழ் 25 ஜனவரி 2027 அன்று வெளியிடப்படும்.'; form.querySelectorAll('input,select,textarea,button').forEach(el => el.disabled=true); if(windowMessage) windowMessage.textContent=status.textContent; return; }
