@@ -11,7 +11,7 @@ module.exports=async function handler(req,res){
  const routeId=routeSeparator>=0?routeSlug.slice(routeSeparator+2):'';
  const id=String(req.query?.id||routeId||'').trim();
  if(!id||id.length>200)return res.status(400).send('படைப்பு எண் சரியாக இல்லை.');
- const makeSlug=value=>String(value||'ilakkiya-padaippu').normalize('NFC').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,90).replace(/-+$/,'')||'ilakkiya-padaippu';
+ const makeSlug=value=>String(value||'ilakkiya-padaippu').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,90).replace(/-+$/,'')||'ilakkiya-padaippu';
  const workPath=post=>'/works/'+encodeURIComponent(makeSlug(post.title)+'--'+String(post.id));
 
  try{
