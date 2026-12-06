@@ -473,7 +473,7 @@ function categoryTheme(category){
 function getCategoryName(category){
   return ({kavithai:'கவிதை',kathai:'சிறுகதை',katturai:'கட்டுரை',aaivukatturai:'இலக்கிய விமர்சனம்',kulandhai:'குழந்தை இலக்கியம்'})[category]||'இலக்கியப் படைப்பு';
 }
-function makeWorkSlug(post){const title=String(post?.title||'ilakkiya-padaippu').normalize('NFC').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,90).replace(/-+$/,'')||'ilakkiya-padaippu';return title+'--'+String(post?.id||'');}
+function makeWorkSlug(post){const title=String(post?.title||'ilakkiya-padaippu').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,90).replace(/-+$/,'')||'ilakkiya-padaippu';return title+'--'+String(post?.id||'');}
 function readLink(post){return '/works/'+encodeURIComponent(makeWorkSlug(post));}
 function loadCategoryPosts(category) {
   const container = document.getElementById('postsContainer');
