@@ -6,8 +6,14 @@ const categories={kavithai:'கவிதை',kathai:'சிறுகதை',katt
 const themes={kavithai:'theme-kavithai',kathai:'theme-kathai',katturai:'theme-katturai',aaivukatturai:'theme-aaivukatturai',kulandhai:'theme-kulandhai'};
 module.exports=async function handler(req,res){
  if(req.method!=='GET'&&req.method!=='HEAD'){res.setHeader('Allow','GET, HEAD');return res.status(405).send('Method Not Allowed');}
- const id=String(req.query?.id||'').trim();
+ const routeSlug=String(req.query?.slug||'').trim();
+ const routeSeparator=routeSlug.lastIndexOf('--');
+ const routeId=routeSeparator>=0?routeSlug.slice(routeSeparator+2):'';
+ const id=String(req.query?.id||routeId||'').trim();
  if(!id||id.length>200)return res.status(400).send('படைப்பு எண் சரியாக இல்லை.');
+ const makeSlug=value=>String(value||'ilakkiya-padaippu').normalize('NFC').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,90).replace(/-+$/,'')||'ilakkiya-padaippu';
+ const workPath=post=>'/works/'+encodeURIComponent(makeSlug(post.title)+'--'+String(post.id));
+
  try{
   const endpoint=new URL('/rest/v1/posts',SUPABASE_URL);
   endpoint.search=new URLSearchParams({select:'id,title,author,category,content,author_avatar_url,image_url,display_date,created_at',id:'eq.'+id,published:'eq.true',limit:'1'}).toString();
@@ -19,7 +25,7 @@ module.exports=async function handler(req,res){
   const title=(post.title||'இலக்கியப் படைப்பு')+' – '+(post.author||'பவிழிதழ்')+' | பவிழிதழ்';
   const plain=String(post.content||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
   const description=(plain||('பவிழிதழில் வெளியாகும் '+category+' – '+(post.author||'பவிழிதழ்'))).slice(0,180);
-  const canonical=SITE+'/read.html?id='+encodeURIComponent(String(post.id));
+  const canonical=SITE+workPath(post);
   const date=post.display_date||post.created_at||'',image=post.image_url||'';
   const ld={'@context':'https://schema.org','@type':'CreativeWork','headline':post.title||'இலக்கியப் படைப்பு','name':post.title||'இலக்கியப் படைப்பு','description':description,'url':canonical,'inLanguage':'ta','author':{'@type':'Person','name':post.author||'எழுத்தாளர்'},'publisher':{'@type':'Organization','name':'பவிழிதழ்','url':SITE+'/'},'mainEntityOfPage':{'@type':'WebPage','@id':canonical},...(date?{'datePublished':date}:{}),...(image?{'image':image}:{})};
   const body=String(post.content||'').split(/\r?\n/).map(line=>esc(line)).join('<br>');
