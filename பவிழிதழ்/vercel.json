@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/works/:slug",
+      "destination": "/api/read?slug=:slug"
+    },
+    {
       "source": "/read.html",
       "destination": "/api/read"
     },
