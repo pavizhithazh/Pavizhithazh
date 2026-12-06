@@ -473,7 +473,8 @@ function categoryTheme(category){
 function getCategoryName(category){
   return ({kavithai:'கவிதை',kathai:'சிறுகதை',katturai:'கட்டுரை',aaivukatturai:'இலக்கிய விமர்சனம்',kulandhai:'குழந்தை இலக்கியம்'})[category]||'இலக்கியப் படைப்பு';
 }
-function readLink(post){return `read.html?id=${encodeURIComponent(post.id)}`;}
+function makeWorkSlug(post){const title=String(post?.title||'ilakkiya-padaippu').normalize('NFC').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,90).replace(/-+$/,'')||'ilakkiya-padaippu';return title+'--'+String(post?.id||'');}
+function readLink(post){return '/works/'+encodeURIComponent(makeWorkSlug(post));}
 function loadCategoryPosts(category) {
   const container = document.getElementById('postsContainer');
   const comingSoonBox = document.getElementById('comingSoonBox');
@@ -524,14 +525,16 @@ function applyPaviSeo(title,description,url,type,author,work){
 function renderReadPage(){
   const container=document.getElementById('readingContainer');
   if(!container)return;
-  const id=new URLSearchParams(location.search).get('id');
+  const pathPart=location.pathname.startsWith('/works/')?decodeURIComponent(location.pathname.split('/').pop()||''):'';
+  const pathSeparator=pathPart.lastIndexOf('--');
+  const id=new URLSearchParams(location.search).get('id')||(pathSeparator>=0?pathPart.slice(pathSeparator+2):'');
   const post=getStoredPosts().find(p=>String(p.id)===String(id));
   if(!post){
     // Keep server-rendered work content intact if the browser cache/API is unavailable.
     if(container.querySelector('.reading-sheet h1'))return;
     container.innerHTML='<div class="coming-soon-box"><h2>இந்தப் படைப்பைக் கண்டறிய முடியவில்லை.</h2><p>முகப்புப் பக்கத்திற்குச் சென்று மீண்டும் தேர்ந்தெடுக்கவும்.</p><a class="issue-read-link" href="index.html">முகப்பிற்குத் திரும்பு</a></div>';return;
   }
-  const workUrl='https://www.pavizhithazh.com/read.html?id='+encodeURIComponent(String(post.id));
+  const workUrl='https://www.pavizhithazh.com/works/'+encodeURIComponent(makeWorkSlug(post));
   const workText=String(post.content||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
   const workDescription=workText.slice(0,180)||(`பவிழிதழில் வெளியாகும் ${getCategoryName(post.category)}. ${post.title||'தமிழ் இலக்கியப் படைப்பு'} – ${post.author||'பவிழிதழ்'}.`);
   applyPaviSeo(`${post.title||'இலக்கியப் படைப்பு'} – ${post.author||'பவிழிதழ்'} | பவிழிதழ்`,workDescription,workUrl,'CreativeWork',post.author||'',{date:post.date||post.createdAt||'',image:post.image||''});
