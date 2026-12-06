@@ -6,7 +6,7 @@ module.exports=async function handler(req,res){
  if(req.method!=='GET'&&req.method!=='HEAD'){res.setHeader('Allow','GET, HEAD');return res.status(405).send('Method Not Allowed');}
  try{
   const url=new URL('/rest/v1/posts',SUPABASE_URL);
-  url.search=new URLSearchParams({select:'id,author,created_at',published:'eq.true',order:'created_at.desc',limit:'5000'}).toString();
+  url.search=new URLSearchParams({select:'id,title,author,created_at',published:'eq.true',order:'created_at.desc',limit:'5000'}).toString();
   const response=await fetch(url,{headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+SUPABASE_PUBLIC_KEY,Accept:'application/json'}});
   if(!response.ok){console.error('Sitemap Supabase response:',response.status,await response.text());return res.status(502).send('Sitemap temporarily unavailable');}
   const posts=await response.json();
@@ -16,7 +16,8 @@ module.exports=async function handler(req,res){
   fixed.forEach(path=>urls.set(SITE+path,{loc:SITE+path,lastmod:now}));
   const authors=new Set();
   (Array.isArray(posts)?posts:[]).forEach(post=>{
-   const loc=SITE+'/read.html?id='+encodeURIComponent(String(post.id));
+   const slug=String(post.title||'ilakkiya-padaippu').normalize('NFC').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,90).replace(/-+$/,'')||'ilakkiya-padaippu';
+   const loc=SITE+'/works/'+encodeURIComponent(slug+'--'+String(post.id));
    const lastmod=post.created_at&& !Number.isNaN(Date.parse(post.created_at))?new Date(post.created_at).toISOString():now;
    urls.set(loc,{loc,lastmod});
    if(post.author)authors.add(String(post.author));
