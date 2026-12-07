@@ -1382,7 +1382,7 @@ function injectSubmissionNotice(){
 }
 function upgradePublicFooter(){
   const footer=document.querySelector('footer');if(!footer)return;
-  const founderHTML='<strong>நிறுவனர் மற்றும் ஒருங்கிணைப்பாளர்:</strong> கவிஞர், எழுத்தாளர் செல்வி இரா.பவித்ரா';
+  const founderHTML='<strong>நிறுவனர் மற்றும் ஒருங்கிணைப்பாளர்:</strong> <a href="founder.html">செல்வி இரா. பவித்ரா</a>';
   const isAboutPage=document.body.getAttribute('data-category')==='about';
   const contactHTML=isAboutPage?'<span>பவிழிதழ் குழுவினர்</span><br><strong>பொதுத் தொடர்பு:</strong> <a href="mailto:pavizhithazh@gmail.com">pavizhithazh@gmail.com</a>':'<span>பவிழிதழ் குழுவினர்</span>';
   const direct=[...footer.children];
