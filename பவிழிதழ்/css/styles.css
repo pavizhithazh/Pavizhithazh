@@ -870,29 +870,97 @@ header{position:relative}
 :root[data-theme="dark"] .drawer-menu a:hover,
 :root[data-theme="dark"] .drawer-menu a.active { background: #762b32 !important; color: #fff !important; }
 
-/* Theme control lives in the page header, never over the reading area */
+/* Theme control: dedicated row above the masthead, with fully visible Tamil text */
 .pavi-theme-toggle {
-  position: absolute;
-  top: 16px;
-  right: 18px;
-  bottom: auto;
-  z-index: 120;
-  border: 1px solid var(--gold-accent);
-  border-radius: 999px;
-  padding: 8px 12px;
-  background: var(--card-bg);
-  color: var(--text-dark);
-  box-shadow: 0 2px 9px rgba(0,0,0,.12);
-  font: 600 13px 'Mukta Malar', sans-serif;
+  position: relative !important;
+  inset: auto !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box !important;
+  width: max-content !important;
+  min-width: 124px;
+  min-height: 40px;
+  max-width: calc(100% - 24px);
+  margin: 10px auto 12px !important;
+  padding: 8px 18px !important;
+  overflow: visible !important;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+  line-height: 1.65 !important;
+  text-align: center !important;
+  font-family: 'Mukta Malar', 'Noto Sans Tamil', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  border: 1px solid #9a783e !important;
+  border-radius: 999px !important;
+  background: #fffaf0 !important;
+  color: #65131a !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,.12);
   cursor: pointer;
+  z-index: 2;
 }
 .pavi-theme-toggle:hover { filter: brightness(.97); }
-.pavi-theme-toggle:focus-visible { outline: 3px solid var(--gold-accent); outline-offset: 3px; }
+.pavi-theme-toggle:focus-visible { outline: 3px solid #b8860b; outline-offset: 3px; }
 :root[data-theme="dark"] .pavi-theme-toggle {
   background: #302820 !important;
   color: #ffe1a0 !important;
   border-color: #dfbd78 !important;
 }
-@media(max-width:720px) {
-  .pavi-theme-toggle { top: 12px; right: 12px; padding: 7px 10px; font-size: 12px; }
+@media(max-width:600px) {
+  .pavi-theme-toggle {
+    min-width: 132px;
+    min-height: 42px;
+    margin: 8px auto 10px !important;
+    padding: 8px 16px !important;
+    font-size: 13px !important;
+  }
+}
+
+/* Improve dark-theme readability for common content panels and their descendants */
+:root[data-theme="dark"] .kural-box,
+:root[data-theme="dark"] .issue-notice,
+:root[data-theme="dark"] .nav-menu,
+:root[data-theme="dark"] .admin-auth-card,
+:root[data-theme="dark"] .pavi-registration-strip,
+:root[data-theme="dark"] .post-card,
+:root[data-theme="dark"] .content-card,
+:root[data-theme="dark"] .article-card,
+:root[data-theme="dark"] .program-card,
+:root[data-theme="dark"] .contest-card,
+:root[data-theme="dark"] .comments-section,
+:root[data-theme="dark"] .comment-box,
+:root[data-theme="dark"] .published-issue-card,
+:root[data-theme="dark"] .published-issues-filter,
+:root[data-theme="dark"] .legal-page,
+:root[data-theme="dark"] .reading-sheet {
+  background-color: #242424 !important;
+  color: #f3eee6 !important;
+  border-color: #625343 !important;
+}
+:root[data-theme="dark"] .kural-box *,
+:root[data-theme="dark"] .issue-notice *,
+:root[data-theme="dark"] .nav-menu *,
+:root[data-theme="dark"] .admin-auth-card *,
+:root[data-theme="dark"] .pavi-registration-strip *,
+:root[data-theme="dark"] .post-card *,
+:root[data-theme="dark"] .content-card *,
+:root[data-theme="dark"] .article-card *,
+:root[data-theme="dark"] .program-card *,
+:root[data-theme="dark"] .contest-card *,
+:root[data-theme="dark"] .comments-section *,
+:root[data-theme="dark"] .comment-box *,
+:root[data-theme="dark"] .published-issue-card *,
+:root[data-theme="dark"] .published-issues-filter *,
+:root[data-theme="dark"] .legal-page *,
+:root[data-theme="dark"] .reading-sheet * {
+  color: inherit;
+}
+:root[data-theme="dark"] .kural-box a,
+:root[data-theme="dark"] .issue-notice a,
+:root[data-theme="dark"] .post-card a,
+:root[data-theme="dark"] .content-card a,
+:root[data-theme="dark"] .article-card a {
+  color: #f0c879 !important;
 }
