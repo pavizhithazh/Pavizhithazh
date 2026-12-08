@@ -185,13 +185,29 @@ function initVintagePageExperience() {
 }
 
 function initPavizhidhalTheme(){
-  const saved=localStorage.getItem('pavizhidhal_theme')||'light';
+  let saved='light';
+  try { saved=localStorage.getItem('pavizhidhal_theme')==='dark'?'dark':'light'; } catch (_) {}
   document.documentElement.dataset.theme=saved;
-  if(!document.getElementById('paviThemeToggle')){
-    const btn=document.createElement('button');btn.id='paviThemeToggle';btn.type='button';btn.className='pavi-theme-toggle';btn.setAttribute('aria-label','தீம் மாற்று');
-    btn.textContent=saved==='dark'?'☀ ஒளி நிறம்':'☾ இருள் நிறம்';document.body.appendChild(btn);
-    btn.addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;localStorage.setItem('pavizhidhal_theme',next);btn.textContent=next==='dark'?'☀ ஒளி நிறம்':'☾ இருள் நிறம்';});
+  let btn=document.getElementById('paviThemeToggle');
+  if(!btn){
+    btn=document.createElement('button');
+    btn.id='paviThemeToggle';
+    btn.type='button';
+    btn.className='pavi-theme-toggle';
+    btn.setAttribute('aria-label','வண்ணத் தோற்றத்தை மாற்று');
+    btn.setAttribute('aria-pressed',saved==='dark'?'true':'false');
+    btn.addEventListener('click',()=>{
+      const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+      document.documentElement.dataset.theme=next;
+      try { localStorage.setItem('pavizhidhal_theme',next); } catch (_) {}
+      btn.textContent=next==='dark'?'☀ ஒளி நிறம்':'☾ இருள் நிறம்';
+      btn.setAttribute('aria-pressed',next==='dark'?'true':'false');
+    });
   }
+  btn.textContent=saved==='dark'?'☀ ஒளி நிறம்':'☾ இருள் நிறம்';
+  btn.setAttribute('aria-pressed',saved==='dark'?'true':'false');
+  const header=document.querySelector('header');
+  (header||document.body).appendChild(btn);
 }
 function injectRssLink(){
   const feedUrl='https://www.pavizhithazh.com/feed.xml';
