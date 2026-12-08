@@ -187,27 +187,35 @@ function initVintagePageExperience() {
 function initPavizhidhalTheme(){
   let saved='light';
   try { saved=localStorage.getItem('pavizhidhal_theme')==='dark'?'dark':'light'; } catch (_) {}
-  document.documentElement.dataset.theme=saved;
+  const root=document.documentElement;
+  root.dataset.theme=saved;
   let btn=document.getElementById('paviThemeToggle');
   if(!btn){
     btn=document.createElement('button');
     btn.id='paviThemeToggle';
     btn.type='button';
     btn.className='pavi-theme-toggle';
-    btn.setAttribute('aria-label','வண்ணத் தோற்றத்தை மாற்று');
-    btn.setAttribute('aria-pressed',saved==='dark'?'true':'false');
     btn.addEventListener('click',()=>{
-      const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
-      document.documentElement.dataset.theme=next;
+      const next=root.dataset.theme==='dark'?'light':'dark';
+      root.dataset.theme=next;
       try { localStorage.setItem('pavizhidhal_theme',next); } catch (_) {}
-      btn.textContent=next==='dark'?'☀ ஒளி நிறம்':'☾ இருள் நிறம்';
-      btn.setAttribute('aria-pressed',next==='dark'?'true':'false');
+      updateThemeButton();
     });
   }
-  btn.textContent=saved==='dark'?'☀ ஒளி நிறம்':'☾ இருள் நிறம்';
-  btn.setAttribute('aria-pressed',saved==='dark'?'true':'false');
+  function updateThemeButton(){
+    const dark=root.dataset.theme==='dark';
+    btn.textContent=dark?'☀ ஒளி நிறம்':'☾ இருள் நிறம்';
+    btn.setAttribute('aria-label',dark?'ஒளி நிறத்திற்கு மாற்று':'இருள் நிறத்திற்கு மாற்று');
+    btn.setAttribute('aria-pressed',dark?'true':'false');
+    btn.setAttribute('title',dark?'ஒளி நிறத்திற்கு மாற்றவும்':'இருள் நிறத்திற்கு மாற்றவும்');
+  }
+  updateThemeButton();
   const header=document.querySelector('header');
-  (header||document.body).appendChild(btn);
+  if(header){
+    header.insertBefore(btn,header.firstElementChild);
+  } else {
+    document.body.insertBefore(btn,document.body.firstChild);
+  }
 }
 function injectRssLink(){
   const feedUrl='https://www.pavizhithazh.com/feed.xml';
