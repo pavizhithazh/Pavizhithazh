@@ -63,6 +63,7 @@ html,body{margin:0;padding:0;background:#e8eef3;color:var(--ink);font-family:"No
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4729946251252363" crossorigin="anonymous"></script>
 <link rel="icon" type="image/png" href="images/pavizhithazh-favicon.png?v=20261121"/>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#6b1018"><link rel="apple-touch-icon" href="/images/pavizhithazh-pigeon-logo.png">
 </head>
 <body>
 <div class="print-toolbar"><button type="button" id="printIssueBtn">இதழை அச்சிடு / PDF ஆகச் சேமி</button><a href="admin.html#quarterManager">நிர்வாகப் பக்கத்திற்குத் திரும்பு</a><small class="print-tip">இருபக்க அச்சுக்கு அச்சுப்பொறி சாளரத்தில் “Print on both sides / இருபக்க அச்சு” என்பதைத் தேர்ந்தெடுக்கவும்.</small></div>
@@ -133,5 +134,6 @@ document.getElementById('printIssueBtn')?.addEventListener('click',()=>{window.f
 window.addEventListener('beforeprint',()=>{document.body.classList.add('printing-issue');});
 window.addEventListener('afterprint',()=>{document.body.classList.remove('printing-issue');});
 </script>
+<script src="/js/pwa.js" defer></script>
 </body>
 </html>
