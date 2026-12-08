@@ -716,7 +716,6 @@ header{position:relative}
 :root[data-theme="dark"] .admin-primary,:root[data-theme="dark"] .admin-danger,:root[data-theme="dark"] .nav-toggle-btn{color:#fff!important}
 :root[data-theme="dark"] .admin-secondary{background:#333!important;color:#f1eadf!important;border-color:#8b7559!important}
 
-:root[data-theme="dark"] body *:not(button):not(input):not(select):not(textarea):not(svg):not(path){color:#f1eadf!important}
 :root[data-theme="dark"] body a{color:#f0c879!important}
 :root[data-theme="dark"] .site-title,:root[data-theme="dark"] .page-heading,:root[data-theme="dark"] .section-title,:root[data-theme="dark"] .admin-subheading{color:#f0c879!important}
 :root[data-theme="dark"] .post-card,:root[data-theme="dark"] .program-card,:root[data-theme="dark"] .content-card,:root[data-theme="dark"] .article-card,:root[data-theme="dark"] .visitor-stats-panel,:root[data-theme="dark"] .admin-section{background:#242424!important;border-color:#66543f!important}
@@ -777,3 +776,123 @@ header{position:relative}
 @media(max-width:767px){.pavizhithazh-adsterra-slot{margin:16px auto;padding:6px 4px;min-height:54px}.pavizhithazh-adsterra-frame{width:100%}}
 @media print{.pavizhithazh-adsterra-slot{display:none!important}}
 
+
+
+/* PAVIZHIDHAL THEME ACCESSIBILITY — consistent contrast on every page */
+:root { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-color: #171717;
+  --card-bg: #242424;
+  --text-dark: #f3eee6;
+  --text-muted: #c8bdaf;
+  --border-color: #625343;
+  --primary-red: #f0b5a9;
+  --gold-accent: #dfbd78;
+  --surface-soft: #302b26;
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] main { color: var(--text-dark); }
+:root[data-theme="dark"] p,
+:root[data-theme="dark"] li,
+:root[data-theme="dark"] dd,
+:root[data-theme="dark"] dt,
+:root[data-theme="dark"] label,
+:root[data-theme="dark"] small,
+:root[data-theme="dark"] strong,
+:root[data-theme="dark"] em,
+:root[data-theme="dark"] blockquote,
+:root[data-theme="dark"] figcaption { color: inherit; }
+:root[data-theme="dark"] h1,
+:root[data-theme="dark"] h2,
+:root[data-theme="dark"] h3,
+:root[data-theme="dark"] h4,
+:root[data-theme="dark"] .page-heading,
+:root[data-theme="dark"] .section-title,
+:root[data-theme="dark"] .admin-subheading { color: #f0c879 !important; }
+:root[data-theme="dark"] a { color: #f0c879 !important; }
+:root[data-theme="dark"] a:hover { color: #ffe1a0 !important; }
+:root[data-theme="dark"] header,
+:root[data-theme="dark"] footer,
+:root[data-theme="dark"] .side-drawer,
+:root[data-theme="dark"] .post-card,
+:root[data-theme="dark"] .contest-card,
+:root[data-theme="dark"] .winner-card,
+:root[data-theme="dark"] .coming-soon-box,
+:root[data-theme="dark"] .comments-section,
+:root[data-theme="dark"] .comment-box,
+:root[data-theme="dark"] .legal-page,
+:root[data-theme="dark"] .published-issues-section,
+:root[data-theme="dark"] .published-issues-filter,
+:root[data-theme="dark"] .published-issue-card,
+:root[data-theme="dark"] .archive-issue-details,
+:root[data-theme="dark"] .program-card,
+:root[data-theme="dark"] .content-card,
+:root[data-theme="dark"] .article-card,
+:root[data-theme="dark"] .admin-section,
+:root[data-theme="dark"] .admin-header,
+:root[data-theme="dark"] .admin-welcome,
+:root[data-theme="dark"] .admin-dashboard,
+:root[data-theme="dark"] .admin-quick-nav,
+:root[data-theme="dark"] .admin-quick-nav a,
+:root[data-theme="dark"] .admin-auth-card,
+:root[data-theme="dark"] .visitor-stats-panel,
+:root[data-theme="dark"] .reading-sheet,
+:root[data-theme="dark"] .comment-card,
+:root[data-theme="dark"] .pavi-registration-strip {
+  background-color: #242424 !important;
+  color: #f3eee6 !important;
+  border-color: #625343 !important;
+}
+:root[data-theme="dark"] .published-issue-info h3,
+:root[data-theme="dark"] .published-issues-filter label,
+:root[data-theme="dark"] .legal-page h3 { color: #f0c879 !important; }
+:root[data-theme="dark"] .published-issue-download,
+:root[data-theme="dark"] .admin-primary,
+:root[data-theme="dark"] .admin-danger,
+:root[data-theme="dark"] .nav-toggle-btn { background-color: #762b32 !important; color: #fff !important; }
+:root[data-theme="dark"] .published-issue-cover-fallback { background-color: #3a2022 !important; color: #f4dca4 !important; }
+:root[data-theme="dark"] .post-stats,
+:root[data-theme="dark"] .archive-issue-details,
+:root[data-theme="dark"] .published-issues-result,
+:root[data-theme="dark"] .sirar-poem-text { background-color: #302b26 !important; color: #e9dfd2 !important; }
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select {
+  background: #191919 !important;
+  color: #fff !important;
+  border-color: #77664f !important;
+  color-scheme: dark;
+}
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder { color: #b8aa98 !important; opacity: 1; }
+:root[data-theme="dark"] option { background: #242424; color: #f3eee6; }
+:root[data-theme="dark"] .drawer-menu a:hover,
+:root[data-theme="dark"] .drawer-menu a.active { background: #762b32 !important; color: #fff !important; }
+
+/* Theme control lives in the page header, never over the reading area */
+.pavi-theme-toggle {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  bottom: auto;
+  z-index: 120;
+  border: 1px solid var(--gold-accent);
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: var(--card-bg);
+  color: var(--text-dark);
+  box-shadow: 0 2px 9px rgba(0,0,0,.12);
+  font: 600 13px 'Mukta Malar', sans-serif;
+  cursor: pointer;
+}
+.pavi-theme-toggle:hover { filter: brightness(.97); }
+.pavi-theme-toggle:focus-visible { outline: 3px solid var(--gold-accent); outline-offset: 3px; }
+:root[data-theme="dark"] .pavi-theme-toggle {
+  background: #302820 !important;
+  color: #ffe1a0 !important;
+  border-color: #dfbd78 !important;
+}
+@media(max-width:720px) {
+  .pavi-theme-toggle { top: 12px; right: 12px; padding: 7px 10px; font-size: 12px; }
+}
