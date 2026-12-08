@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "பவிழிதழ் – தமிழ் இணைய இலக்கிய இதழ்",
+  "short_name": "பவிழிதழ்",
+  "description": "பவிழிதழ் தமிழ் இணைய இலக்கியக் காலாண்டிதழ்",
+  "lang": "ta",
+  "dir": "ltr",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f7f2e6",
+  "theme_color": "#6b1018",
+  "categories": ["books", "education", "news"],
+  "icons": [
+    {"src": "/images/pavizhithazh-pigeon-logo.png", "sizes": "180x192", "type": "image/png", "purpose": "any"},
+    {"src": "/images/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}
