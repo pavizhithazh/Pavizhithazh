@@ -1,5 +1,5 @@
 (() => {
-  const START = '2026-12-04';
+  const START = '2026-12-05';
   const END = '2027-01-05';
   const BUCKET = 'pavizhidhal-contest-private';
   const form = document.getElementById('sirarContestForm');
@@ -9,7 +9,7 @@
   const windowMessage = document.getElementById('contestWindowMessage');
   const client = window.pavizhidhalSupabase;
   const todayIndia = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-  const openingTime = new Date('2026-12-03T18:30:00Z').getTime(); // 04-12-2026, 00:00 IST
+  const openingTime = new Date('2026-12-04T18:30:00Z').getTime(); // 05-12-2026, 00:00 IST
   const deadline = new Date('2027-01-05T18:29:59.999Z').getTime(); // 05-01-2027, 23:59:59.999 IST
   const open = () => Date.now() >= openingTime && Date.now() <= deadline;
   const ageOnDate = (dob, today) => {
