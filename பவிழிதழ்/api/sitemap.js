@@ -10,7 +10,7 @@ module.exports=async function handler(req,res){
   const response=await fetch(url,{headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+SUPABASE_PUBLIC_KEY,Accept:'application/json'}});
   if(!response.ok){console.error('Sitemap Supabase response:',response.status,await response.text());return res.status(502).send('Sitemap temporarily unavailable');}
   const posts=await response.json();
-  const fixed=['/','/kavithai.html','/kathai.html','/katturai.html','/aaivukatturai.html','/kulandhai.html','/authors.html','/archives.html','/about.html','/privacy-policy.html','/terms.html','/editorial-policy.html','/originality-policy.html','/author-guidelines.html','/certificates.html'];
+  const fixed=['/','/kavithai.html','/kathai.html','/katturai.html','/aaivukatturai.html','/kulandhai.html','/authors.html','/archives.html','/about.html','/privacy-policy.html','/terms.html','/editorial-policy.html','/originality-policy.html','/author-guidelines.html','/certificates.html','/founder.html'];
   const urls=new Map();
   const now=new Date().toISOString();
   fixed.forEach(path=>urls.set(SITE+path,{loc:SITE+path,lastmod:now}));
