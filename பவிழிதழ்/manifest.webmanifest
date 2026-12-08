@@ -15,6 +15,6 @@
   "categories": ["books", "education", "news"],
   "icons": [
     {"src": "/images/pavizhithazh-pigeon-logo.png", "sizes": "180x192", "type": "image/png", "purpose": "any"},
-    {"src": "/images/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+    {"src": "/images/logo.svg", "sizes": "192x192 512x512", "type": "image/svg+xml", "purpose": "any"}
   ]
 }
