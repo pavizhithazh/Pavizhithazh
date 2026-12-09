@@ -984,3 +984,50 @@ header{position:relative}
     margin: 0 !important;
   }
 }
+
+
+/* Compact theme icon pinned to the top-right corner, outside the title flow */
+.pavi-theme-toggle {
+  position: absolute !important;
+  top: 12px !important;
+  right: 12px !important;
+  left: auto !important;
+  bottom: auto !important;
+  inset: 12px 12px auto auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  max-width: 38px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid #9a783e !important;
+  border-radius: 50% !important;
+  background: #fffaf0 !important;
+  color: #65131a !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,.14);
+  font: 700 21px/1 system-ui, sans-serif !important;
+  cursor: pointer;
+  z-index: 150 !important;
+}
+:root[data-theme="dark"] .pavi-theme-toggle {
+  background: #302820 !important;
+  color: #ffe1a0 !important;
+  border-color: #dfbd78 !important;
+}
+@media(max-width:600px) {
+  .pavi-theme-toggle {
+    inset: 8px 8px auto auto !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    font-size: 19px !important;
+  }
+}
