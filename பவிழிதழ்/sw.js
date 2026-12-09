@@ -1,9 +1,9 @@
-const CACHE_NAME = "pavizhithazh-pwa-v2";
+const CACHE_NAME = "pavizhithazh-pwa-v3";
 const APP_SHELL = [
   "/", "/index.html", "/kavithai.html", "/kathai.html", "/katturai.html",
   "/aaivukatturai.html", "/kulandhai.html", "/authors.html", "/about.html",
   "/archives.html", "/certificates.html", "/manifest.webmanifest", "/images/logo.svg",
-  "/images/pavizhithazh-pigeon-logo.png", "/css/styles.css", "/js/pwa.js"
+  "/images/pavizhithazh-pigeon-logo.png", "/css/styles.css", "/js/script.js", "/js/pwa.js"
 ];
 const PRIVATE_PATHS = ["/admin.html"];
 self.addEventListener("install", event => {
