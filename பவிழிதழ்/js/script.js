@@ -204,7 +204,7 @@ function initPavizhidhalTheme(){
   }
   function updateThemeButton(){
     const dark=root.dataset.theme==='dark';
-    btn.textContent=dark?'☀ ஒளி நிறம்':'☾ இருள் நிறம்';
+    btn.textContent=dark?'☀':'☾';
     btn.setAttribute('aria-label',dark?'ஒளி நிறத்திற்கு மாற்று':'இருள் நிறத்திற்கு மாற்று');
     btn.setAttribute('aria-pressed',dark?'true':'false');
     btn.setAttribute('title',dark?'ஒளி நிறத்திற்கு மாற்றவும்':'இருள் நிறத்திற்கு மாற்றவும்');
