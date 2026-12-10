@@ -5,7 +5,7 @@ const PaviDB = (() => {
   const client = () => window.pavizhidhalSupabase;
   const fail = (error) => { if (error) { console.error('Supabase:', error); throw error; } };
   const mapPost = r => ({ id:r.id, title:r.title, author:r.author, category:r.category, content:r.content,
-    authorAvatar:r.author_avatar_url || 'images/default_author.svg', image:r.image_url || '', date:r.display_date || '', createdAt:r.created_at });
+    authorAvatar:r.author_avatar_url || 'images/default_author.svg', image:r.image_url || '', date:r.display_date || '', createdAt:r.created_at, published:r.published===true });
   async function loadComments(){
     const {data:comments,error}=await client().from('comments').select('*').order('created_at',{ascending:true});
     if(error) throw error; const grouped={}; (comments||[]).forEach(c=>{(grouped[c.post_id] ||= []).push({id:c.id,userName:c.user_name,text:c.content,date:new Date(c.created_at).toLocaleDateString('ta-IN'),approved:c.approved});});
@@ -21,9 +21,12 @@ const PaviDB = (() => {
     localStorage.setItem('pavizhidhal_posts',JSON.stringify(mapped));
     return mapped;
   }
-  // All records marked published in Supabase are public immediately; no Nov 25 date gate.
+  // Public pages must never cache drafts; only authenticated Admin loads all rows.
   async function refreshPosts() {
-    return await refreshAdminPosts();
+    const db=client(); if(!db) throw new Error('Supabase client load ஆகவில்லை. இணைய இணைப்பைச் சரிபார்க்கவும்.');
+    const {data:posts,error}=await db.from('posts').select('*').eq('published',true).order('created_at',{ascending:false});
+    fail(error); const mapped=(posts||[]).map(mapPost);
+    localStorage.setItem('pavizhidhal_posts',JSON.stringify(mapped)); return mapped;
   }
   async function init() {
     const db=client(); if(!db) throw new Error('Supabase client load ஆகவில்லை. இணைய இணைப்பைச் சரிபார்க்கவும்.');
@@ -31,6 +34,17 @@ const PaviDB = (() => {
     await loadComments().catch(e=>console.warn('Comments load:',e));
     const {data:settings,error:se}=await db.from('site_settings').select('setting_key,setting_value');
     if(!se) (settings||[]).forEach(x=>{ const keys={site:'pavizhidhal_site_settings',issue:'pavizhidhal_issue_settings',social:'pavizhidhal_social',contest:'pavizhidhal_contest',winners:'pavizhidhal_winners',quarterly_issues:'pavizhidhal_quarterly_issues',semiannual_awards:'pavizhidhal_semiannual_awards',special_awards:'pavizhidhal_special_awards',annual_contests:'pavizhidhal_annual_contests',annual_anthologies:'pavizhidhal_annual_anthologies',certificates:'pavizhidhal_certificates',certificate_branding:'pavizhidhal_certificate_branding'}; if(keys[x.setting_key]) localStorage.setItem(keys[x.setting_key],JSON.stringify(x.setting_value)); });
+  }
+  async function saveDraftPost(post){
+    const row={id:String(post.id),title:String(post.title||'').trim(),author:String(post.author||'').trim(),category:post.category,content:String(post.content||''),author_avatar_url:post.authorAvatar||null,image_url:post.image||null,display_date:post.date||null,published:false};
+    const {data,error}=await client().from('posts').upsert(row,{onConflict:'id'}).select('id,published').single();
+    fail(error); if(!data||data.published!==false)throw new Error('வரைவு எனச் சேமிக்கப்பட்டதை உறுதிப்படுத்த முடியவில்லை.');
+    await refreshAdminPosts(); return data;
+  }
+  async function publishDraftPost(id){
+    const {data,error}=await client().from('posts').update({published:true}).eq('id',String(id)).select('id,published').single();
+    fail(error); if(!data||data.published!==true)throw new Error('படைப்பு வெளியிடப்பட்டதை உறுதிப்படுத்த முடியவில்லை.');
+    await refreshAdminPosts(); return data;
   }
   async function savePosts(posts){
     const db=client();
@@ -114,7 +128,7 @@ const PaviDB = (() => {
   async function login(email,password){const {data,error}=await client().auth.signInWithPassword({email,password});fail(error);const {data:allowed,error:ae}=await client().rpc('pavizhidhal_is_admin');if(ae || allowed!==true){await client().auth.signOut();throw new Error('இந்தக் கணக்கிற்கு Admin அனுமதி இல்லை. admin_users அட்டவணையில் user_id சேர்க்கப்பட்டுள்ளதா பார்க்கவும்.');}return data;}
   async function logout(){const {error}=await client().auth.signOut();fail(error);}
   async function isAdmin(){const {data:{session}}=await client().auth.getSession();if(!session)return false;const {data,error}=await client().rpc('pavizhidhal_is_admin');return !error && data===true;}
-  return {init,refreshPosts,refreshAdminPosts,today:indiaToday,loadComments,savePosts,deletePost,addComment,deleteComment,approveComment,saveSetting,getWebsiteUpdatedDate,saveWebsiteUpdatedDate,upload,uploadCertificateFile,removeCertificateFile,certificatePublicUrl,listCertificateFiles,createCertificateFileRecord,setCertificatePublished,deleteCertificateFileRecord,login,logout,isAdmin};
+  return {init,refreshPosts,refreshAdminPosts,today:indiaToday,loadComments,savePosts,saveDraftPost,publishDraftPost,deletePost,addComment,deleteComment,approveComment,saveSetting,getWebsiteUpdatedDate,saveWebsiteUpdatedDate,upload,uploadCertificateFile,removeCertificateFile,certificatePublicUrl,listCertificateFiles,createCertificateFileRecord,setCertificatePublished,deleteCertificateFileRecord,login,logout,isAdmin};
 })();
 
 async function persistPaviSetting(localKey, value) {
@@ -516,7 +530,7 @@ function loadCategoryPosts(category) {
     const stats=calculateTextStats(post.content);
     const article=document.createElement('article');
     article.className='post-card post-preview-card';
-    const excerpt=String(post.content||'').trim().replace(/\s+/g,' ').slice(0,220);
+    const excerpt=String(post.content||'').trim().replace(/\s+/g,' ').slice(0,220)|| (post.category==='kulandhai'&&post.image?'ஓவியப் படைப்பு':'');
     const img=post.image ? `<img class="post-preview-image" src="${escapeHTML(post.image)}" alt="${escapeHTML(post.title)}">` : '';
     article.innerHTML=`
       <div class="post-author-bar"><img src="${escapeHTML(post.authorAvatar||'images/default_author.svg')}" class="author-avatar" alt="${escapeHTML(post.author)}"><div><a class="author-name" href="author.html?name=${encodeURIComponent(post.author||'')}">${escapeHTML(post.author||'எழுத்தாளர்')}</a><div class="post-preview-date">${escapeHTML(post.date||'')}</div></div></div>
@@ -567,7 +581,7 @@ function renderReadPage(){
   const isChildren=post.category==='kulandhai';
   const isPoem=post.category==='kavithai';
   const contentLines=String(post.content||'').split(/\r?\n/);
-  const readingContent=contentLines.map((line,index)=>escapeHTML(line)+(index<contentLines.length-1?'<br>':'')+(!isPoem&&contentLines.length>=6&&index===Math.floor(contentLines.length/2)-1?'<div class="pavi-inline-ad-marker"></div>':'')).join('');
+  const readingContent=contentLines.filter((line,index)=>String(post.content||'').length>0).map((line,index)=>escapeHTML(line)+(index<contentLines.length-1?'<br>':'')+(!isPoem&&contentLines.length>=6&&index===Math.floor(contentLines.length/2)-1?'<div class="pavi-inline-ad-marker"></div>':'')).join('');
   const childFriends=isChildren?`<aside class="child-story-friends child-story-friends-left" aria-label="குழந்தைகளுக்கான அழகிய விலங்கு அலங்காரம்"><span title="யானை">🐘</span><span title="சிங்கம்">🦁</span></aside><aside class="child-story-friends child-story-friends-right" aria-hidden="true"><span title="புலி">🐯</span><span title="குரங்கு">🐵</span></aside>`:'';
   container.innerHTML=`<div class="reading-topline"><a href="index.html" class="issue-read-link">← முந்தைய பக்கம்</a><span>${getCategoryName(post.category)}</span></div>
     <div class="reading-stage ${isChildren?'reading-stage-kids':''}">${childFriends}<article class="reading-sheet ${theme}"><p class="reading-kicker">❧ பவிழிதழ் · ${getCategoryName(post.category)} ❧</p><h1>${escapeHTML(post.title)}</h1><p class="reading-byline">${escapeHTML(post.author||'எழுத்தாளர்')} · ${escapeHTML(post.date||'')}</p>${image}<div class="reading-body" data-post-category="${escapeHTML(post.category||'')}">${readingContent}</div><div class="reading-signature">❧ ✦ ❧</div></article></div>
@@ -1137,6 +1151,7 @@ async function initAdminPanel(){
     try{
       await PaviDB.login(overlay.querySelector('#adminLoginEmail').value.trim(),overlay.querySelector('#adminLoginPassword').value);
       await PaviDB.loadComments();
+      await PaviDB.refreshAdminPosts();
       sessionStorage.setItem('pavizhidhal_admin_logged','true');
       overlay.remove();document.body.classList.remove('admin-auth-open');
       await initAdminDashboard();
@@ -1389,11 +1404,32 @@ async function initAdminDashboard(){
   });
 
   // Post creation and editing always waits for Supabase before reporting success.
-  $('adminPostForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('postSubmitBtn');btn.disabled=true;try{const id=$('editingPostId').value;const posts=getStoredPosts();const old=posts.find(p=>String(p.id)===String(id));const norm=v=>String(v||'').normalize('NFKC').toLocaleLowerCase('ta').replace(/[\s\p{P}\p{S}]+/gu,'').trim();const enteredTitle=norm($('title').value),enteredContent=norm($('content').value);const duplicate=posts.find(p=>String(p.id)!==String(id)&&((norm(p.title)===enteredTitle&&norm(p.author)===norm($('author').value))||(enteredContent.length>80&&norm(p.content)===enteredContent)));if(duplicate){throw new Error(`இந்தப் படைப்பு ஏற்கெனவே பவிழிதழில் பதிவாகியுள்ளது: “${duplicate.title}” (${duplicate.author}). வேறு படைப்பைச் சமர்ப்பிக்கவும்.`);}const avatarFile=$('authorImageFile').files[0],imageFile=$('postImageFile').files[0];const authorAvatar=avatarFile?await adminReadFile(avatarFile):(old?.authorAvatar||'images/default_author.svg');const image=imageFile?await adminReadFile(imageFile):(old?.image||'');const post={...(old||{}),id:id||makeId('post'),title:$('title').value.trim(),author:$('author').value.trim(),category:$('category').value,authorAvatar,image,content:$('content').value.trim(),date:old?.date||PaviDB.today(),createdAt:old?.createdAt||new Date().toISOString()};const i=posts.findIndex(p=>String(p.id)===String(post.id));if(i>=0)posts[i]=post;else posts.unshift(post);await savePosts(posts);e.target.reset();$('editingPostId').value='';$('postSubmitBtn').textContent='படைப்பை வெளியிடு';$('cancelEditBtn').hidden=true;renderAdminPosts();fillQuarterPosts([]);updateAdminStats();alert(id?'படைப்பு திருத்தப்பட்டு Supabase-ல் வெளியிடப்பட்டதாக மீண்டும் சரிபார்க்கப்பட்டது.':'படைப்பு Supabase-ல் சேமிக்கப்பட்டு வெளியிடப்பட்டதாக மீண்டும் சரிபார்க்கப்பட்டது.');}catch(err){alert('படைப்பைச் சேமிக்க முடியவில்லை: '+(err.message||err));}finally{btn.disabled=false;}});
+  const collectAdminPost=async()=>{
+    const id=$('editingPostId').value,posts=getStoredPosts(),old=posts.find(p=>String(p.id)===String(id));
+    const category=$('category').value,isArtwork=category==='kulandhai';
+    const title=$('title').value.trim()||(isArtwork?'ஓவியம்':'');
+    const author=$('author').value.trim()||(isArtwork?'சிறார் படைப்பாளர்':'');
+    const content=$('content').value.trim(),imageFile=$('postImageFile').files[0];
+    if(isArtwork&&!imageFile&&!old?.image)throw new Error('ஓவியப் படத்தைத் தேர்ந்தெடுக்கவும்.');
+    if(!isArtwork&&(!title||!author||!content))throw new Error('தலைப்பு, எழுத்தாளர் பெயர், படைப்பின் உரை ஆகியவற்றை நிரப்பவும்.');
+    const norm=v=>String(v||'').normalize('NFKC').toLocaleLowerCase('ta').replace(/[\s\p{P}\p{S}]+/gu,'').trim();
+    const enteredTitle=norm(title),enteredContent=norm(content);
+    const duplicate=posts.find(p=>String(p.id)!==String(id)&&((norm(p.title)===enteredTitle&&norm(p.author)===norm(author))||(enteredContent.length>80&&norm(p.content)===enteredContent)));
+    if(duplicate)throw new Error(`இந்தப் படைப்பு ஏற்கெனவே பவிழிதழில் பதிவாகியுள்ளது: “${duplicate.title}” (${duplicate.author}).`);
+    const avatarFile=$('authorImageFile').files[0];
+    const authorAvatar=avatarFile?await adminReadFile(avatarFile):(old?.authorAvatar||'images/default_author.svg');
+    const image=imageFile?await adminReadFile(imageFile):(old?.image||'');
+    return {...(old||{}),id:id||makeId('post'),title,author,category,authorAvatar,image,content:isArtwork?'':content,date:old?.date||PaviDB.today(),createdAt:old?.createdAt||new Date().toISOString()};
+  };
+  const resetAdminPostForm=()=>{$('adminPostForm').reset();$('editingPostId').value='';$('postSubmitBtn').textContent='படைப்பை வெளியிடு';$('cancelEditBtn').hidden=true;toggleArtworkFields();};
+  $('adminPostForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('postSubmitBtn');btn.disabled=true;try{const post=await collectAdminPost();const posts=getStoredPosts().filter(p=>String(p.id)!==String(post.id)||p.published!==false);const i=posts.findIndex(p=>String(p.id)===String(post.id));if(i>=0)posts[i]=post;else posts.unshift(post);await savePosts(posts);resetAdminPostForm();renderAdminPosts();renderAdminDrafts();fillQuarterPosts([]);updateAdminStats();alert('படைப்பு Supabase-ல் வெளியிடப்பட்டது.');}catch(err){alert('படைப்பைச் சேமிக்க முடியவில்லை: '+(err.message||err));}finally{btn.disabled=false;}});
+  $('savePostDraftBtn').addEventListener('click',async()=>{const btn=$('savePostDraftBtn');btn.disabled=true;try{const post=await collectAdminPost();await PaviDB.saveDraftPost(post);resetAdminPostForm();renderAdminPosts();renderAdminDrafts();updateAdminStats();alert('படைப்பு வரைவில் பாதுகாப்பாகச் சேமிக்கப்பட்டது. வெளியிடும் வரை பொதுமக்களுக்குத் தெரியாது.');}catch(err){alert('வரைவாகச் சேமிக்க முடியவில்லை: '+(err.message||err));}finally{btn.disabled=false;}});
+  $('category').addEventListener('change',toggleArtworkFields);toggleArtworkFields();
+  $('cancelEditBtn').addEventListener('click',resetAdminPostForm);
   $('cancelEditBtn').addEventListener('click',()=>{$('adminPostForm').reset();$('editingPostId').value='';$('postSubmitBtn').textContent='படைப்பை வெளியிடு';$('cancelEditBtn').hidden=true;});
   $('backupBtn').addEventListener('click',()=>{const keys=['pavizhidhal_site_settings','pavizhidhal_issue_settings','pavizhidhal_social','pavizhidhal_contest','pavizhidhal_winners','pavizhidhal_quarterly_issues','pavizhidhal_semiannual_awards','pavizhidhal_special_awards','pavizhidhal_annual_contests','pavizhidhal_annual_anthologies','pavizhidhal_certificates','pavizhidhal_certificate_branding'];const data={posts:getStoredPosts(),exportedAt:new Date().toISOString()};keys.forEach(k=>data[k]=safeParseJSON(localStorage.getItem(k),null));const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pavizhidhal-full-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);});
   $('restoreFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!confirm('தற்போதைய உள்ளடக்கங்களை Backup கோப்பிலுள்ளவற்றால் மாற்றவா?'))return;if(Array.isArray(data.posts))await savePosts(data.posts);for(const k of ['pavizhidhal_site_settings','pavizhidhal_issue_settings','pavizhidhal_social','pavizhidhal_contest','pavizhidhal_winners','pavizhidhal_quarterly_issues','pavizhidhal_semiannual_awards','pavizhidhal_special_awards','pavizhidhal_annual_contests','pavizhidhal_annual_anthologies','pavizhidhal_certificates','pavizhidhal_certificate_branding'])if(data[k]!==undefined&&data[k]!==null)await persistPaviSetting(k,data[k]);alert('Backup Supabase-ல் மீட்டமைக்கப்பட்டது.');location.reload();}catch(err){alert('Backup மீட்டமைக்க முடியவில்லை: '+(err.message||err));}});
-  renderAdminPosts();updateAdminStats();renderAdminComments();
+  renderAdminPosts();renderAdminDrafts();updateAdminStats();renderAdminComments();
 }
 
 function injectSubmissionNotice(){
@@ -1428,7 +1464,35 @@ function upgradePublicFooter(){
   footer.replaceChildren(founder,contact,...(links?[links]:[]),legalLinks,visitor,...copyright);
 }
 function updateAdminStats(){const el=document.getElementById('adminStats');if(!el)return;const posts=getStoredPosts();const authors=new Set(posts.map(p=>p.author).filter(Boolean));el.innerHTML=`<div><strong>${posts.length}</strong><span>படைப்புகள்</span></div><div><strong>${authors.size}</strong><span>எழுத்தாளர்கள்</span></div><div><strong>${getSettingCollection('pavizhidhal_quarterly_issues').length}</strong><span>காலாண்டு இதழ்கள்</span></div><div><strong>${getSettingCollection('pavizhidhal_annual_contests').length}</strong><span>போட்டிகள்</span></div><div><strong>${getSettingCollection('pavizhidhal_certificates').length}</strong><span>சான்றிதழ்கள்</span></div>`;}
-function renderAdminPosts(){const list=document.getElementById('adminPostsList');if(!list)return;const posts=getStoredPosts();list.innerHTML=posts.length?'':'<div class="post-card">இன்னும் படைப்புகள் இல்லை.</div>';posts.forEach(p=>{const item=document.createElement('article');item.className='post-card admin-post-row';const title=document.createElement('h3');title.textContent=p.title;const meta=document.createElement('p');const releaseLabel=/^\d{4}-\d{2}-\d{2}$/.test(String(p.date||''))?formatTaDate(p.date):(p.date||'');meta.textContent=`${p.author} · ${getCategoryName(p.category)} · ${releaseLabel}`;const edit=document.createElement('button');edit.className='admin-secondary';edit.type='button';edit.textContent='திருத்து';edit.onclick=()=>{document.getElementById('editingPostId').value=p.id;document.getElementById('title').value=p.title||'';document.getElementById('author').value=p.author||'';document.getElementById('category').value=p.category||'kavithai';document.getElementById('content').value=p.content||'';document.getElementById('postSubmitBtn').textContent='மாற்றங்களைச் சேமி';document.getElementById('cancelEditBtn').hidden=false;document.getElementById('postManager').scrollIntoView({behavior:'smooth'});};const del=document.createElement('button');del.className='admin-danger';del.type='button';del.textContent='நீக்கு';del.onclick=()=>adminDeletePost(p.id);const actions=document.createElement('div');actions.className='admin-actions';actions.append(edit,del);item.append(title,meta,actions);list.appendChild(item);});updateAdminStats();}
+function renderAdminPosts(){const list=document.getElementById('adminPostsList');if(!list)return;const posts=getStoredPosts().filter(p=>p.published!==false);list.innerHTML=posts.length?'':'<div class="post-card">இன்னும் வெளியிடப்பட்ட படைப்புகள் இல்லை.</div>';posts.forEach(p=>{const item=document.createElement('article');item.className='post-card admin-post-row';const title=document.createElement('h3');title.textContent=p.title;const meta=document.createElement('p');const releaseLabel=/^\d{4}-\d{2}-\d{2}$/.test(String(p.date||''))?formatTaDate(p.date):(p.date||'');meta.textContent=`${p.author} · ${getCategoryName(p.category)} · ${releaseLabel}`;const edit=document.createElement('button');edit.className='admin-secondary';edit.type='button';edit.textContent='திருத்து';edit.onclick=()=>{document.getElementById('editingPostId').value=p.id;document.getElementById('title').value=p.title||'';document.getElementById('author').value=p.author||'';document.getElementById('category').value=p.category||'kavithai';document.getElementById('content').value=p.content||'';document.getElementById('postSubmitBtn').textContent='மாற்றங்களைச் சேமி';document.getElementById('cancelEditBtn').hidden=false;document.getElementById('postManager').scrollIntoView({behavior:'smooth'});};const del=document.createElement('button');del.className='admin-danger';del.type='button';del.textContent='நீக்கு';del.onclick=()=>adminDeletePost(p.id);const actions=document.createElement('div');actions.className='admin-actions';actions.append(edit,del);item.append(title,meta,actions);list.appendChild(item);});updateAdminStats();}
+
+function renderAdminDrafts(){
+ const list=document.getElementById('adminDraftsList');if(!list)return;
+ const drafts=getStoredPosts().filter(p=>p.published===false);
+ list.innerHTML=drafts.length?'':'<div class="post-card">வரைவுகள் எதுவும் இல்லை.</div>';
+ drafts.forEach(p=>{
+  const item=document.createElement('article');item.className='post-card admin-post-row';
+  const title=document.createElement('h3');title.textContent=p.title||'தலைப்பிடப்படாத படைப்பு';
+  const meta=document.createElement('p');meta.textContent=(p.author||'படைப்பாளர் குறிப்பிடப்படவில்லை')+' · '+getCategoryName(p.category)+' · வரைவு';
+  const actions=document.createElement('div');actions.className='admin-actions';
+  const edit=document.createElement('button');edit.className='admin-secondary';edit.type='button';edit.textContent='திருத்து';edit.onclick=()=>{document.getElementById('editingPostId').value=p.id;document.getElementById('title').value=p.title||'';document.getElementById('author').value=p.author||'';document.getElementById('category').value=p.category||'kavithai';document.getElementById('content').value=p.content||'';document.getElementById('postSubmitBtn').textContent='திருத்தி வெளியிடு';document.getElementById('cancelEditBtn').hidden=false;toggleArtworkFields();document.getElementById('postManager').scrollIntoView({behavior:'smooth'});};
+  const publish=document.createElement('button');publish.className='admin-primary';publish.type='button';publish.textContent='இப்போது வெளியிடு';publish.onclick=async()=>{if(!confirm('இந்த வரைவுப் படைப்பை இப்போது பொதுவில் வெளியிடவா?'))return;publish.disabled=true;try{await PaviDB.publishDraftPost(p.id);renderAdminDrafts();renderAdminPosts();fillQuarterPosts([]);updateAdminStats();alert('வரைவு பொதுவில் வெளியிடப்பட்டது.');}catch(err){alert('வெளியிட முடியவில்லை: '+(err.message||err));}finally{publish.disabled=false;}};
+  const del=document.createElement('button');del.className='admin-danger';del.type='button';del.textContent='நீக்கு';del.onclick=()=>adminDeletePost(p.id);
+  actions.append(edit,publish,del);item.append(title,meta,actions);list.appendChild(item);
+ });
+}
+
+function toggleArtworkFields(){
+ const artwork=document.getElementById('category')?.value==='kulandhai';
+ const contentLabel=document.getElementById('contentFieldLabel');const authorPhotoLabel=document.getElementById('authorPhotoFieldLabel');
+ const content=document.getElementById('content');const title=document.getElementById('title');const author=document.getElementById('author');const image=document.getElementById('postImageFile');
+ if(contentLabel)contentLabel.hidden=artwork;if(authorPhotoLabel)authorPhotoLabel.hidden=artwork;
+ if(content){content.required=!artwork;content.disabled=artwork;if(artwork)content.value='';}
+ if(title)title.required=!artwork;if(author)author.required=!artwork;
+ if(image){image.required=artwork;image.accept='image/*';}
+ const note=document.getElementById('artworkOnlyNote');if(note)note.hidden=!artwork;
+ const submit=document.getElementById('postSubmitBtn');if(submit)submit.textContent=artwork?'ஓவியத்தை வெளியிடு':'படைப்பை வெளியிடு';
+}
 
 function renderAdminComments(){const box=document.getElementById('adminCommentsList');if(!box)return;const posts=getStoredPosts();let rows=[];posts.forEach(post=>{const comments=safeParseJSON(localStorage.getItem(`pavizhidhal_comments_${post.id}`),[]);comments.forEach(c=>rows.push({post,c}));});if(!rows.length){box.innerHTML='<div class="post-card">கருத்துகள் இன்னும் இல்லை.</div>';return;}box.innerHTML='';rows.forEach(({post,c})=>{const row=document.createElement('div');row.className='post-card admin-post-row';const p=document.createElement('p');p.textContent=`${c.userName}: ${c.text} · ${post.title}`;const actions=document.createElement('div');actions.className='admin-actions';if(!c.approved){const approve=document.createElement('button');approve.className='admin-primary';approve.textContent='கருத்தை அனுமதி';approve.onclick=async()=>{try{await PaviDB.approveComment(c.id);await PaviDB.loadComments();renderAdminComments();alert('கருத்து வெளியிட அனுமதிக்கப்பட்டது.');}catch(e){alert('அனுமதி வழங்க முடியவில்லை: '+(e.message||e));}};actions.appendChild(approve);}const b=document.createElement('button');b.className='admin-danger';b.textContent='கருத்தை நீக்கு';b.onclick=()=>deleteComment(post.id,c.id);actions.appendChild(b);row.append(p,actions);box.appendChild(row);});}
 async function adminDeletePost(id) {
