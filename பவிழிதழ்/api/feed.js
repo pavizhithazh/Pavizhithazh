@@ -14,7 +14,7 @@ function asRfc822(value) {
   return (Number.isNaN(date.getTime()) ? new Date() : date).toUTCString();
 }
 function categoryName(value) {
-  return ({kavithai:'கவிதை',kathai:'சிறுகதை',katturai:'கட்டுரை',aaivukatturai:'ஆய்வுக் கட்டுரை',kulandhai:'குழந்தை இலக்கியம்'})[value] || 'இலக்கியப் படைப்பு';
+  return ({kavithai:'கவிதை',kathai:'சிறுகதை',katturai:'கட்டுரை',aaivukatturai:'இலக்கிய விமர்சனம்',kulandhai:'குழந்தை இலக்கியம்'})[value] || 'இலக்கியப் படைப்பு';
 }
 
 module.exports = async function handler(req, res) {
