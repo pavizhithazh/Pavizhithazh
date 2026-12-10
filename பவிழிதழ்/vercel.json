@@ -1,6 +1,26 @@
 {
   "rewrites": [
     {
+      "source": "/kavithai.html",
+      "destination": "/api/category?category=kavithai"
+    },
+    {
+      "source": "/kathai.html",
+      "destination": "/api/category?category=kathai"
+    },
+    {
+      "source": "/katturai.html",
+      "destination": "/api/category?category=katturai"
+    },
+    {
+      "source": "/aaivukatturai.html",
+      "destination": "/api/category?category=aaivukatturai"
+    },
+    {
+      "source": "/kulandhai.html",
+      "destination": "/api/category?category=kulandhai"
+    },
+    {
       "source": "/works/:slug",
       "destination": "/api/read?slug=:slug"
     },
