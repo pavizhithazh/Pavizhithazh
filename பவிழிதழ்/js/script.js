@@ -517,6 +517,8 @@ function loadCategoryPosts(category) {
   const container = document.getElementById('postsContainer');
   const comingSoonBox = document.getElementById('comingSoonBox');
   if (!container) return;
+  // Category pages are server-rendered for crawlers; preserve that authoritative HTML.
+  if (container.hasAttribute('data-server-rendered-category')) return;
   const allPosts = getStoredPosts();
   const filteredPosts = category === 'home' ? allPosts : allPosts.filter(post => post.category === category);
   if (!filteredPosts.length) {
