@@ -2,21 +2,28 @@
   const isStandalone = () =>
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
+
   const DISMISS_KEY = "pavizhithazh-app-prompt-dismissed";
+  const LAST_PAGE_KEY = "pavizhithazh-app-prompt-last-page";
   let installPrompt = null;
 
-  const clearDismissalOnFreshVisit = () => {
-    try {
-      const referrer = document.referrer;
-      if (!referrer || new URL(referrer).origin !== window.location.origin) {
-        sessionStorage.removeItem(DISMISS_KEY);
-      }
-    } catch (_) {}
-  };
+  const currentPath = window.location.pathname.replace(/\\/$/, "") || "/";
+  const isHomePage = currentPath === "/" || currentPath.endsWith("/index.html");
 
-  const hidePrompt = (remember = false) => {
-    const banner = document.getElementById("paviAppInstallBanner");
-    if (banner) banner.remove();
+  // Show the small install option again only after the reader returns to Home.
+  try {
+    const previousPath = sessionStorage.getItem(LAST_PAGE_KEY);
+    const wasAwayFromHome = previousPath && previousPath !== "/" &&
+      !previousPath.endsWith("/index.html");
+    if (isHomePage && wasAwayFromHome) {
+      sessionStorage.removeItem(DISMISS_KEY);
+    }
+    sessionStorage.setItem(LAST_PAGE_KEY, currentPath);
+  } catch (_) {}
+
+  const hideInstallOption = (remember = false) => {
+    const option = document.getElementById("paviAppInstallOption");
+    if (option) option.remove();
     if (remember) {
       try { sessionStorage.setItem(DISMISS_KEY, "1"); } catch (_) {}
     }
@@ -29,101 +36,88 @@
     window.alert("பவிழிதழ் செயலியை நிறுவ\n\n" + message);
   };
 
-  const addInstallBanner = () => {
-    if (isStandalone() || document.getElementById("paviAppInstallBanner")) return;
-    try { if (sessionStorage.getItem(DISMISS_KEY) === "1") return; } catch (_) {}
+  const addInstallOption = () => {
+    if (isStandalone() || document.getElementById("paviAppInstallOption")) return;
+    if (!isHomePage) return;
+    try {
+      if (sessionStorage.getItem(DISMISS_KEY) === "1") return;
+    } catch (_) {}
 
-    const banner = document.createElement("aside");
-    banner.id = "paviAppInstallBanner";
-    banner.setAttribute("role", "region");
-    banner.setAttribute("aria-label", "பவிழிதழ் செயலியை நிறுவுக");
-    Object.assign(banner.style, {
-      position: "fixed",
-      left: "50%",
-      bottom: "calc(14px + env(safe-area-inset-bottom, 0px))",
-      transform: "translateX(-50%)",
-      width: "min(440px, calc(100vw - 24px))",
-      boxSizing: "border-box",
-      display: "flex",
+    const header = document.querySelector("header .header-top");
+    if (!header) return;
+
+    const option = document.createElement("div");
+    option.id = "paviAppInstallOption";
+    option.setAttribute("role", "group");
+    option.setAttribute("aria-label", "பவிழிதழ் செயலியை நிறுவுக");
+    Object.assign(option.style, {
+      display: "inline-flex",
       alignItems: "center",
-      gap: "10px",
-      padding: "10px 12px",
-      border: "1px solid rgba(184,134,11,.45)",
-      borderRadius: "16px",
-      background: "#fffdf8",
-      color: "#321b18",
-      boxShadow: "0 5px 24px rgba(35,18,12,.18)",
-      zIndex: "9997",
+      gap: "6px",
+      margin: "6px 8px 6px auto",
+      flex: "0 0 auto",
       fontFamily: "system-ui, sans-serif"
     });
 
-    const logo = document.createElement("img");
-    logo.src = "/images/pavizhithazh-pigeon-logo.png";
-    logo.alt = "பவிழிதழ் புறா லோகோ";
-    Object.assign(logo.style, {
-      width: "42px", height: "42px", objectFit: "contain", flex: "0 0 42px",
-      borderRadius: "9px"
-    });
-
-    const copy = document.createElement("div");
-    Object.assign(copy.style, { minWidth: "0", flex: "1", lineHeight: "1.35" });
-    const title = document.createElement("strong");
-    title.textContent = "பவிழிதழ் செயலி";
-    Object.assign(title.style, { display: "block", fontSize: "14px", color: "#6b1018" });
-    const subtitle = document.createElement("span");
-    subtitle.textContent = "மொபைலில் எளிதாக வாசிக்க நிறுவிக்கொள்ளுங்கள்";
-    Object.assign(subtitle.style, { display: "block", fontSize: "11px", color: "#665b56", marginTop: "2px" });
-    copy.append(title, subtitle);
-
     const install = document.createElement("button");
     install.type = "button";
-    install.textContent = "நிறுவுக";
+    install.textContent = "＋ செயலியை நிறுவுக";
     Object.assign(install.style, {
-      border: "0", borderRadius: "999px", padding: "9px 13px",
-      background: "#6b1018", color: "#fff", fontSize: "12px",
-      fontWeight: "700", whiteSpace: "nowrap", cursor: "pointer"
+      border: "1px solid #b8860b",
+      borderRadius: "999px",
+      padding: "6px 10px",
+      background: "#fffdf8",
+      color: "#6b1018",
+      fontSize: "12px",
+      fontWeight: "700",
+      whiteSpace: "nowrap",
+      cursor: "pointer"
     });
+
     install.addEventListener("click", async () => {
       if (!installPrompt) {
         showInstallHelp();
-        hidePrompt(true);
+        hideInstallOption(true);
         return;
       }
       const promptEvent = installPrompt;
       installPrompt = null;
       try {
         await promptEvent.prompt();
-        const choice = await promptEvent.userChoice;
-        if (choice && choice.outcome === "accepted") hidePrompt(true);
-        else hidePrompt(true);
+        await promptEvent.userChoice;
       } catch (_) {
         showInstallHelp();
-        hidePrompt(true);
       }
+      hideInstallOption(true);
     });
 
     const close = document.createElement("button");
     close.type = "button";
     close.textContent = "×";
-    close.setAttribute("aria-label", "மூடு");
+    close.setAttribute("aria-label", "செயலி நிறுவல் இணைப்பை மறை");
     Object.assign(close.style, {
-      border: "0", background: "transparent", color: "#746762",
-      fontSize: "22px", lineHeight: "1", padding: "2px 3px",
-      cursor: "pointer", flex: "0 0 auto"
+      border: "0",
+      background: "transparent",
+      color: "#746762",
+      fontSize: "18px",
+      lineHeight: "1",
+      padding: "2px 3px",
+      cursor: "pointer"
     });
-    close.addEventListener("click", () => hidePrompt(true));
+    close.addEventListener("click", () => hideInstallOption(true));
 
-    banner.append(logo, copy, install, close);
-    document.body.appendChild(banner);
+    option.append(install, close);
+    header.appendChild(option);
   };
 
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
     installPrompt = event;
   });
+
   window.addEventListener("appinstalled", () => {
     installPrompt = null;
-    hidePrompt(true);
+    hideInstallOption(true);
   });
 
   if ("serviceWorker" in navigator && location.protocol === "https:") {
@@ -133,10 +127,9 @@
     });
   }
 
-  clearDismissalOnFreshVisit();
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", addInstallBanner, { once: true });
+    document.addEventListener("DOMContentLoaded", addInstallOption, { once: true });
   } else {
-    addInstallBanner();
+    addInstallOption();
   }
 })();
