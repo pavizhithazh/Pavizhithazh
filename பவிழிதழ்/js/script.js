@@ -717,6 +717,18 @@ async function loadPublicCertificateFiles(){
   typeFilter?.addEventListener('change',render);
 }
 
+function authorGroupingKey(name) {
+  const value = String(name || '').normalize('NFC').trim();
+  // This contributor's two stored spellings differ only by spaces around the initials/name.
+  const compact = value.replace(/[\\s\\u200B-\\u200D\\uFEFF]/g, '');
+  if (compact === 'ஆர்.சத்தியநாராயணன்') return 'ஆர்.சத்தியநாராயணன்';
+  return value;
+}
+
+function authorDisplayName(name) {
+  return authorGroupingKey(name) === 'ஆர்.சத்தியநாராயணன்' ? 'ஆர்.சத்திய நாராயணன்' : String(name || '').trim();
+}
+
 function loadAuthorsList() {
   const container = document.getElementById('authorsContainer');
   if (!container) return;
@@ -724,10 +736,12 @@ function loadAuthorsList() {
   const authorsMap = {};
 
   posts.forEach(p => {
-    if (!authorsMap[p.author]) {
-      authorsMap[p.author] = { name: p.author, avatar: p.authorAvatar || 'images/default_author.svg', count: 1 };
+    const key = authorGroupingKey(p.author);
+    if (!authorsMap[key]) {
+      authorsMap[key] = { name: authorDisplayName(p.author), avatar: p.authorAvatar || 'images/default_author.svg', count: 1 };
     } else {
-      authorsMap[p.author].count++;
+      authorsMap[key].count++;
+      if ((!authorsMap[key].avatar || authorsMap[key].avatar === 'images/default_author.svg') && p.authorAvatar) authorsMap[key].avatar = p.authorAvatar;
     }
   });
 
@@ -767,7 +781,8 @@ function loadAuthorProfile() {
   applyPaviSeo(`${authorName} – எழுத்தாளர் படைப்புகள் | பவிழிதழ்`,`${authorName} அவர்களின் பவிழிதழில் வெளியான கவிதைகள், சிறுகதைகள், கட்டுரைகள் மற்றும் இலக்கியப் படைப்புகள்.`,authorUrl,'ProfilePage',authorName);
 
   const allPosts = getStoredPosts();
-  const authorPosts = allPosts.filter(p => p.author === authorName);
+  const authorKey = authorGroupingKey(authorName);
+  const authorPosts = allPosts.filter(p => authorGroupingKey(p.author) === authorKey);
 
   if (container && authorPosts.length > 0) {
     container.innerHTML = '';
