@@ -153,8 +153,16 @@ function safeParseJSON(value, fallback) {
 }
 
 function escapeHTML(value) {
-  return String(value ?? '').replace(/[&<>\"']/g, char => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;'
+  // Decode entities already stored as literal text, then escape once for safe HTML output.
+  const decoded = String(value ?? '')
+    .replace(/&quot;|&#0*34;|&#x0*22;/gi, '"')
+    .replace(/&#0*39;|&#x0*27;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&nbsp;/gi, '\u00a0')
+    .replace(/&amp;/gi, '&');
+  return decoded.replace(/[&<>\\"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '\\"': '&quot;', "'": '&#39;'
   })[char]);
 }
 
