@@ -1408,20 +1408,16 @@ async function initAdminDashboard(){
   // Post creation and editing always waits for Supabase before reporting success.
   const collectAdminPost=async()=>{
     const id=$('editingPostId').value,posts=getStoredPosts(),old=posts.find(p=>String(p.id)===String(id));
-    const category=$('category').value,isArtwork=category==='kulandhai';
-    const title=$('title').value.trim()||(isArtwork?'ஓவியம்':'');
-    const author=$('author').value.trim()||(isArtwork?'சிறார் படைப்பாளர்':'');
-    const content=$('content').value.trim(),imageFile=$('postImageFile').files[0];
-    if(isArtwork&&!imageFile&&!old?.image)throw new Error('ஓவியப் படத்தைத் தேர்ந்தெடுக்கவும்.');
-    if(!isArtwork&&(!title||!author||!content))throw new Error('தலைப்பு, எழுத்தாளர் பெயர், படைப்பின் உரை ஆகியவற்றை நிரப்பவும்.');
-    const norm=v=>String(v||'').normalize('NFKC').toLocaleLowerCase('ta').replace(/[\s\p{P}\p{S}]+/gu,'').trim();
+    const title=$('title').value.trim(),author=$('author').value.trim(),content=$('content').value.trim();
+    if(!title||!author||!content)throw new Error('தலைப்பு, எழுத்தாளர் பெயர், படைப்பின் உரை ஆகியவற்றை நிரப்பவும்.');
+    const norm=v=>String(v||'').normalize('NFKC').toLocaleLowerCase('ta').replace(/[\\s\\p{P}\\p{S}]+/gu,'').trim();
     const enteredTitle=norm(title),enteredContent=norm(content);
     const duplicate=posts.find(p=>String(p.id)!==String(id)&&((norm(p.title)===enteredTitle&&norm(p.author)===norm(author))||(enteredContent.length>80&&norm(p.content)===enteredContent)));
     if(duplicate)throw new Error(`இந்தப் படைப்பு ஏற்கெனவே பவிழிதழில் பதிவாகியுள்ளது: “${duplicate.title}” (${duplicate.author}).`);
-    const avatarFile=$('authorImageFile').files[0];
+    const avatarFile=$('authorImageFile').files[0],imageFile=$('postImageFile').files[0];
     const authorAvatar=avatarFile?await adminReadFile(avatarFile):(old?.authorAvatar||'images/default_author.svg');
     const image=imageFile?await adminReadFile(imageFile):(old?.image||'');
-    return {...(old||{}),id:id||makeId('post'),title,author,category,authorAvatar,image,content:isArtwork?'':content,date:old?.date||PaviDB.today(),createdAt:old?.createdAt||new Date().toISOString()};
+    return {...(old||{}),id:id||makeId('post'),title,author,category:$('category').value,authorAvatar,image,content,date:old?.date||PaviDB.today(),createdAt:old?.createdAt||new Date().toISOString()};
   };
   const resetAdminPostForm=()=>{$('adminPostForm').reset();$('editingPostId').value='';$('postSubmitBtn').textContent='படைப்பை வெளியிடு';$('cancelEditBtn').hidden=true;toggleArtworkFields();};
   $('adminPostForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('postSubmitBtn');btn.disabled=true;try{const post=await collectAdminPost();const posts=getStoredPosts().filter(p=>p.published!==false&&String(p.id)!==String(post.id));const i=posts.findIndex(p=>String(p.id)===String(post.id));if(i>=0)posts[i]=post;else posts.unshift(post);await savePosts(posts);resetAdminPostForm();renderAdminPosts();renderAdminDrafts();fillQuarterPosts([]);updateAdminStats();alert('படைப்பு Supabase-ல் வெளியிடப்பட்டது.');}catch(err){alert('படைப்பைச் சேமிக்க முடியவில்லை: '+(err.message||err));}finally{btn.disabled=false;}});
@@ -1484,17 +1480,7 @@ function renderAdminDrafts(){
  });
 }
 
-function toggleArtworkFields(){
- const artwork=document.getElementById('category')?.value==='kulandhai';
- const contentLabel=document.getElementById('contentFieldLabel');const authorPhotoLabel=document.getElementById('authorPhotoFieldLabel');
- const content=document.getElementById('content');const title=document.getElementById('title');const author=document.getElementById('author');const image=document.getElementById('postImageFile');
- if(contentLabel)contentLabel.hidden=artwork;if(authorPhotoLabel)authorPhotoLabel.hidden=artwork;
- if(content){content.required=!artwork;content.disabled=artwork;if(artwork)content.value='';}
- if(title)title.required=!artwork;if(author)author.required=!artwork;
- if(image){image.required=artwork;image.accept='image/*';}
- const note=document.getElementById('artworkOnlyNote');if(note)note.hidden=!artwork;
- const submit=document.getElementById('postSubmitBtn');if(submit)submit.textContent=artwork?'ஓவியத்தை வெளியிடு':'படைப்பை வெளியிடு';
-}
+function toggleArtworkFields(){ /* All categories use the standard submission fields. */ }
 
 function renderAdminComments(){const box=document.getElementById('adminCommentsList');if(!box)return;const posts=getStoredPosts();let rows=[];posts.forEach(post=>{const comments=safeParseJSON(localStorage.getItem(`pavizhidhal_comments_${post.id}`),[]);comments.forEach(c=>rows.push({post,c}));});if(!rows.length){box.innerHTML='<div class="post-card">கருத்துகள் இன்னும் இல்லை.</div>';return;}box.innerHTML='';rows.forEach(({post,c})=>{const row=document.createElement('div');row.className='post-card admin-post-row';const p=document.createElement('p');p.textContent=`${c.userName}: ${c.text} · ${post.title}`;const actions=document.createElement('div');actions.className='admin-actions';if(!c.approved){const approve=document.createElement('button');approve.className='admin-primary';approve.textContent='கருத்தை அனுமதி';approve.onclick=async()=>{try{await PaviDB.approveComment(c.id);await PaviDB.loadComments();renderAdminComments();alert('கருத்து வெளியிட அனுமதிக்கப்பட்டது.');}catch(e){alert('அனுமதி வழங்க முடியவில்லை: '+(e.message||e));}};actions.appendChild(approve);}const b=document.createElement('button');b.className='admin-danger';b.textContent='கருத்தை நீக்கு';b.onclick=()=>deleteComment(post.id,c.id);actions.appendChild(b);row.append(p,actions);box.appendChild(row);});}
 async function adminDeletePost(id) {
