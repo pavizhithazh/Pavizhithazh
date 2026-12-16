@@ -719,14 +719,18 @@ async function loadPublicCertificateFiles(){
 
 function authorGroupingKey(name) {
   const value = String(name || '').normalize('NFC').trim();
-  // This contributor's two stored spellings differ only by spaces around the initials/name.
+  // Group only the two explicitly confirmed spacing variants for each contributor.
   const compact = value.replace(/[\s\u200B-\u200D\uFEFF]/g, '');
   if (compact === 'ஆர்.சத்தியநாராயணன்') return 'ஆர்.சத்தியநாராயணன்';
+  if (compact === 'பா.நூருல்லாஹ்') return 'பா.நூருல்லாஹ்';
   return value;
 }
 
 function authorDisplayName(name) {
-  return authorGroupingKey(name) === 'ஆர்.சத்தியநாராயணன்' ? 'ஆர்.சத்திய நாராயணன்' : String(name || '').trim();
+  const key = authorGroupingKey(name);
+  if (key === 'ஆர்.சத்தியநாராயணன்') return 'ஆர்.சத்திய நாராயணன்';
+  if (key === 'பா.நூருல்லாஹ்') return 'பா. நூருல்லாஹ்';
+  return String(name || '').trim();
 }
 
 function loadAuthorsList() {
