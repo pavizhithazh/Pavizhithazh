@@ -720,7 +720,7 @@ async function loadPublicCertificateFiles(){
 function authorGroupingKey(name) {
   const value = String(name || '').normalize('NFC').trim();
   // This contributor's two stored spellings differ only by spaces around the initials/name.
-  const compact = value.replace(/[\\s\\u200B-\\u200D\\uFEFF]/g, '');
+  const compact = value.replace(/[\s\u200B-\u200D\uFEFF]/g, '');
   if (compact === 'ஆர்.சத்தியநாராயணன்') return 'ஆர்.சத்தியநாராயணன்';
   return value;
 }
