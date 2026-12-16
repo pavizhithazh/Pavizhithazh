@@ -161,8 +161,8 @@ function escapeHTML(value) {
     .replace(/&gt;/gi, '>')
     .replace(/&nbsp;/gi, '\u00a0')
     .replace(/&amp;/gi, '&');
-  return decoded.replace(/[&<>\\"']/g, char => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '\\"': '&quot;', "'": '&#39;'
+  return decoded.replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
 }
 
