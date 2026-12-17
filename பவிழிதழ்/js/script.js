@@ -719,10 +719,13 @@ async function loadPublicCertificateFiles(){
 
 function authorGroupingKey(name) {
   const value = String(name || '').normalize('NFC').trim();
-  // Group only the two explicitly confirmed spacing variants for each contributor.
+  // Group only author-name variants explicitly confirmed by the publisher.
   const compact = value.replace(/[\s\u200B-\u200D\uFEFF]/g, '');
   if (compact === 'ஆர்.சத்தியநாராயணன்') return 'ஆர்.சத்தியநாராயணன்';
   if (compact === 'பா.நூருல்லாஹ்') return 'பா.நூருல்லாஹ்';
+  if (compact === 'க.மகேஸ்வரி(பள்ளிஆசிரியர்)' || compact === 'க.மகேஸ்வரிஆசிரியர்') return 'க.மகேஸ்வரி(பள்ளிஆசிரியர்)';
+  if (compact === 'அ.ச.மு.முனியாண்டி' || compact === 'அ.சு.மு.முனியாண்டி.') return 'அ.ச.மு.முனியாண்டி';
+  if (compact === 'எம்.வேலு' || compact === 'நாமக்கல்எம்.வேலு') return 'எம்.வேலு';
   return value;
 }
 
@@ -730,6 +733,9 @@ function authorDisplayName(name) {
   const key = authorGroupingKey(name);
   if (key === 'ஆர்.சத்தியநாராயணன்') return 'ஆர்.சத்திய நாராயணன்';
   if (key === 'பா.நூருல்லாஹ்') return 'பா. நூருல்லாஹ்';
+  if (key === 'க.மகேஸ்வரி(பள்ளிஆசிரியர்)') return 'க.மகேஸ்வரி (பள்ளி ஆசிரியர்)';
+  if (key === 'அ.ச.மு.முனியாண்டி') return 'அ.ச.மு.முனியாண்டி';
+  if (key === 'எம்.வேலு') return 'எம்.வேலு';
   return String(name || '').trim();
 }
 
