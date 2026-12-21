@@ -22,14 +22,16 @@ const slugify = value => String(value || 'ilakkiya-padaippu')
   .replace(/[^\p{L}\p{N}]+/gu, '-')
   .replace(/^-+|-+$/g, '').slice(0, 90).replace(/-+$/g, '') || 'ilakkiya-padaippu';
 
-const countWords = value => String(value || '').trim().split(/\s+/).filter(Boolean).length;
-const countLines = value => String(value || '').split(/\r?\n/).filter(line => line.trim()).length;
+const plainText = value => String(value || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/\s+/g, ' ').trim();
+const countWords = value => plainText(value).split(/\s+/).filter(Boolean).length;
+const countLines = value => String(value || '').replace(/<br\s*\/?\s*>/gi, '\n').replace(/<[^>]*>/g, '').split(/\r?\n/).filter(line => line.trim()).length;
 
 function renderPost(post, categoryLabel) {
   const title = post.title || 'தலைப்பிடப்படாத படைப்பு';
   const author = post.author || 'எழுத்தாளர்';
   const content = String(post.content || '');
-  const excerpt = content.trim().replace(/\s+/g, ' ').slice(0, 220);
+  const plain = plainText(content);
+  const excerpt = plain.slice(0, 220);
   const url = '/works/' + encodeURIComponent(slugify(title) + '--' + String(post.id));
   const image = post.image_url
     ? '<img class="post-preview-image" src="' + esc(post.image_url) + '" alt="' + esc(title) + '" loading="lazy">'
@@ -41,7 +43,7 @@ function renderPost(post, categoryLabel) {
     '<p class="work-category">' + esc(categoryLabel) + '</p><h3 class="post-preview-title">' + esc(title) + '</h3>' +
     '<div class="post-stats">📝 சொற்கள்: ' + countWords(content) + ' · 📃 வரிகள்: ' + countLines(content) + '</div>' +
     image +
-    '<p class="post-preview-excerpt">' + esc(excerpt) + (content.length > 220 ? '…' : '') + '</p>' +
+    '<p class="post-preview-excerpt">' + esc(excerpt) + (plain.length > 220 ? '…' : '') + '</p>' +
     '<a class="issue-read-link" href="' + esc(url) + '">முழுப் படைப்பையும் வாசிக்க ↗</a></article>';
 }
 
@@ -90,6 +92,27 @@ module.exports = async function handler(req, res) {
     }
     html = html.replace(marker, '<div id="postsContainer" data-server-rendered-category="' + esc(category) + '">' + listing + '</div>');
     if (cards) html = html.replace('id="comingSoonBox"', 'id="comingSoonBox" hidden');
+
+    const categorySchema = {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: page.label + ' – பவிழிதழ்',
+      description: 'பவிழிதழில் வெளியாகியுள்ள தமிழ் ' + page.label + ' படைப்புகள் மற்றும் படைப்பாளர்களின் தொகுப்பு.',
+      url: SITE + '/' + page.file,
+      inLanguage: 'ta',
+      isPartOf: { '@type': 'WebSite', name: 'பவிழிதழ்', url: SITE + '/' },
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: Array.isArray(posts) ? posts.length : 0,
+        itemListElement: (Array.isArray(posts) ? posts : []).map((post, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: post.title || 'இலக்கியப் படைப்பு',
+          url: SITE + '/works/' + encodeURIComponent(slugify(post.title) + '--' + String(post.id))
+        }))
+      }
+    };
+    html = html.replace('</head>', '<script type="application/ld+json">' + JSON.stringify(categorySchema).replace(/</g, '\\u003c') + '</script></head>');
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
     if (req.method === 'HEAD') return res.status(200).end();
