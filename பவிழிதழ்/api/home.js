@@ -45,7 +45,7 @@ function recentRow(post) {
     esc(post.display_date || '') + '</span><span class="new-work-arrow">↗</span></a>';
 }
 
-function workCard(post) {
+function workCard(post, index) {
   const category = categories[post.category] || 'இலக்கியப் படைப்பு';
   const content = plainText(post.content);
   const excerpt = content.slice(0, 220);
@@ -99,7 +99,7 @@ module.exports = async function handler(req, res) {
 
     const featured = posts.slice(0, 3).map(featuredCard).join('\n');
     const recent = posts.slice(0, 5).map(recentRow).join('\n');
-    const archive = posts.slice(0, 20).map(workCard).join('\n');
+    const archive = posts.slice(0, 100).map(workCard).join('\n');
 
     html = html.replace(
       '<div class="editorial-grid" id="featuredWorksGrid"></div>',
