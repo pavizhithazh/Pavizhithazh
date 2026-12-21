@@ -344,13 +344,7 @@ function initCompactPaviSearch() {
   document.addEventListener('click', event => { if (!wrap.contains(event.target)) close(); });
 }
 
-  const homeLoadMore = document.getElementById('homeLoadMore');
-  if (homeLoadMore) {
-    homeLoadMore.addEventListener('click', () => {
-      const hiddenCards = Array.from(document.querySelectorAll('#postsContainer [data-home-index][hidden]'));
-      hiddenCards.forEach(card => { card.hidden = false; });
-      homeLoadMore.hidden = true;
-    });
+
   } else if (pageCategory === 'read') {
     renderReadPage();
   } else if (pageCategory === 'author') {
