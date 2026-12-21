@@ -344,6 +344,9 @@ function initCompactPaviSearch() {
   document.addEventListener('click', event => { if (!wrap.contains(event.target)) close(); });
 }
 
+  // Restore the reader search field below the site header on public pages.
+  if (pageCategory !== 'admin') initCompactPaviSearch();
+
   // Load published content from Supabase before relying on the browser's empty local cache.
   // Re-render the public listing after the database data and site settings arrive.
   if (pageCategory !== 'admin') {
