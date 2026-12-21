@@ -344,8 +344,7 @@ function initCompactPaviSearch() {
   document.addEventListener('click', event => { if (!wrap.contains(event.target)) close(); });
 }
 
-
-  } else if (pageCategory === 'read') {
+  if (pageCategory === 'read') {
     renderReadPage();
   } else if (pageCategory === 'author') {
     loadAuthorProfile();
