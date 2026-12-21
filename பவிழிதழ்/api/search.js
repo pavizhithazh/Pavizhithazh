@@ -28,7 +28,7 @@ module.exports = async function handler(req, res) {
       published: 'eq.true',
       or: '(title.ilike.*' + query + '*,author.ilike.*' + query + '*)',
       order: 'created_at.desc',
-      limit: '20'
+      limit: '50'
     }).toString();
 
     const response = await fetch(endpoint, {
@@ -46,6 +46,7 @@ module.exports = async function handler(req, res) {
     const results = (Array.isArray(rows) ? rows : []).map(post => ({
       title: post.title || 'தலைப்பிடப்படாத படைப்பு',
       author: post.author || 'எழுத்தாளர்',
+      authorUrl: '/author.html?name=' + encodeURIComponent(post.author || ''),
       category: categories[post.category] || 'இலக்கியப் படைப்பு',
       date: post.display_date || '',
       url: '/works/' + encodeURIComponent(slugify(post.title) + '--' + String(post.id))
