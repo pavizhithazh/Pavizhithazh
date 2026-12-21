@@ -123,8 +123,7 @@ module.exports = async function handler(req, res) {
     html = html.replace(
       '<div id="postsContainer"></div>',
       '<div id="postsContainer" data-server-rendered-home="true">' +
-        (archive || '<p class="editorial-empty">இந்தப் பகுதியில் தற்போது வெளியிடப்பட்ட படைப்புகள் இல்லை.</p>') + '</div>' +
-        
+        (archive || '<p class="editorial-empty">இந்தப் பகுதியில் தற்போது வெளியிடப்பட்ட படைப்புகள் இல்லை.</p>') + '</div>'
     );
     if (posts.length) html = html.replace('id="comingSoonBox"', 'id="comingSoonBox" hidden');
 
