@@ -53,7 +53,7 @@ function workCard(post) {
   const image = post.image_url
     ? '<img class="post-preview-image" src="' + esc(post.image_url) + '" alt="' + esc(post.title || 'படைப்பு') + '" loading="lazy">'
     : '';
-  return '<article class="post-card post-preview-card" data-server-rendered-post>' +
+  return '<article class="post-card post-preview-card" data-server-rendered-post data-home-index="' + index + '"' + (index >= 6 ? ' hidden' : '') + '>' +
     '<div class="post-author-bar"><img src="' + esc(avatar) + '" class="author-avatar" alt="' + esc(post.author || 'எழுத்தாளர்') + '" loading="lazy"><div>' +
     '<a class="author-name" href="/author.html?name=' + encodeURIComponent(post.author || '') + '">' + esc(post.author || 'எழுத்தாளர்') + '</a>' +
     '<div class="post-preview-date">' + esc(post.display_date || '') + '</div></div></div>' +
@@ -75,7 +75,7 @@ module.exports = async function handler(req, res) {
       select: 'id,title,author,category,content,author_avatar_url,image_url,display_date,created_at',
       published: 'eq.true',
       order: 'created_at.desc',
-      limit: '30'
+      limit: '100'
     }).toString();
 
     const response = await fetch(endpoint, {
@@ -114,7 +114,8 @@ module.exports = async function handler(req, res) {
     html = html.replace(
       '<div id="postsContainer"></div>',
       '<div id="postsContainer" data-server-rendered-home="true">' +
-        (archive || '<p class="editorial-empty">இந்தப் பகுதியில் தற்போது வெளியிடப்பட்ட படைப்புகள் இல்லை.</p>') + '</div>'
+        (archive || '<p class="editorial-empty">இந்தப் பகுதியில் தற்போது வெளியிடப்பட்ட படைப்புகள் இல்லை.</p>') + '</div>' +
+        (posts.length > 6 ? '<div class="home-load-more-wrap"><button type="button" id="homeLoadMore" class="home-load-more">மேலும் படைப்புகளைக் காண்க</button><p class="home-load-more-status" id="homeLoadMoreStatus" aria-live="polite"></p></div>' : '')
     );
     if (posts.length) html = html.replace('id="comingSoonBox"', 'id="comingSoonBox" hidden');
 
