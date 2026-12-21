@@ -1,5 +1,5 @@
 const SUPABASE_URL = 'https://guuowevezqqscpppehcr.supabase.co';
-const SUPABASE_PUBLIC_KEY = 'sb_publishable_HonZEhmBJBT5N34Ub3XAIg_UWZPKGk';
+const SUPABASE_PUBLIC_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd1dW93ZXZlenFxc2NwcHBlaGNyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4MjQyNDQsImV4cCI6MjEwOTQwMDI0NH0.5Sc8JkcR_Njv2Oy9lI4TRfqQy0ikIRTS-Y10Ud0Cp2o';
 const SITE = 'https://www.pavizhithazh.com';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
@@ -37,7 +37,8 @@ module.exports = async function handler(req, res) {
       }
     });
     if (!response.ok) {
-      console.error('Search Supabase response:', response.status, await response.text());
+      const errorText = await response.text();
+      console.error('Search Supabase response:', response.status, errorText);
       return res.status(502).json({ error: 'தேடலை இப்போது முடிக்க முடியவில்லை.' });
     }
     const rows = await response.json();
