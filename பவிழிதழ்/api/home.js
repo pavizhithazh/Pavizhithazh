@@ -124,7 +124,7 @@ module.exports = async function handler(req, res) {
       '<div id="postsContainer"></div>',
       '<div id="postsContainer" data-server-rendered-home="true">' +
         (archive || '<p class="editorial-empty">இந்தப் பகுதியில் தற்போது வெளியிடப்பட்ட படைப்புகள் இல்லை.</p>') + '</div>' +
-        (posts.length > 25 ? '<div class="home-load-more-wrap"><button type="button" id="homeLoadMore" class="home-load-more">மேலும் படைப்புகளைக் காண்க <span aria-hidden="true">↓</span></button></div>' : '')
+        
     );
     if (posts.length) html = html.replace('id="comingSoonBox"', 'id="comingSoonBox" hidden');
 
