@@ -1,40 +1,55 @@
 {
-  "rewrites": [
+  "routes": [
     {
-      "source": "/kavithai.html",
-      "destination": "/api/category?category=kavithai"
+      "src": "^/$",
+      "dest": "/api/home"
     },
     {
-      "source": "/kathai.html",
-      "destination": "/api/category?category=kathai"
+      "src": "^/kavithai\\.html$",
+      "dest": "/api/category?category=kavithai"
     },
     {
-      "source": "/katturai.html",
-      "destination": "/api/category?category=katturai"
+      "src": "^/kathai\\.html$",
+      "dest": "/api/category?category=kathai"
     },
     {
-      "source": "/aaivukatturai.html",
-      "destination": "/api/category?category=aaivukatturai"
+      "src": "^/katturai\\.html$",
+      "dest": "/api/category?category=katturai"
     },
     {
-      "source": "/kulandhai.html",
-      "destination": "/api/category?category=kulandhai"
+      "src": "^/aaivukatturai\\.html$",
+      "dest": "/api/category?category=aaivukatturai"
     },
     {
-      "source": "/works/:slug",
-      "destination": "/api/read?slug=:slug"
+      "src": "^/kulandhai\\.html$",
+      "dest": "/api/category?category=kulandhai"
     },
     {
-      "source": "/read.html",
-      "destination": "/api/read"
+      "src": "^/works/(.*)$",
+      "dest": "/api/read?slug=$1"
     },
     {
-      "source": "/feed.xml",
-      "destination": "/api/feed"
+      "src": "^/read\\.html$",
+      "dest": "/api/read"
     },
     {
-      "source": "/sitemap.xml",
-      "destination": "/api/sitemap"
+      "src": "^/feed\\.xml$",
+      "dest": "/api/feed"
+    },
+    {
+      "src": "^/sitemap\\.xml$",
+      "dest": "/api/sitemap"
+    },
+    {
+      "handle": "filesystem"
     }
-  ]
+  ],
+  "functions": {
+    "api/home.js": {
+      "includeFiles": "**/*.html"
+    },
+    "api/category.js": {
+      "includeFiles": "**/*.html"
+    }
+  }
 }

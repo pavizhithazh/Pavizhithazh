@@ -56,7 +56,7 @@ module.exports = async function handler(req, res) {
   if (!page) return res.status(404).send('பக்கம் கிடைக்கவில்லை.');
 
   try {
-    const filePath = path.join(process.cwd(), page.file);
+    const filePath = path.join(__dirname, '..', page.file);
     let html = fs.readFileSync(filePath, 'utf8');
 
     const endpoint = new URL('/rest/v1/posts', SUPABASE_URL);

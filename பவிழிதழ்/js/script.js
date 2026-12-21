@@ -301,7 +301,7 @@ function initPaviNetworkAds(pageCategory){
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  try { await PaviDB.init(); } catch (e) { console.error(e); }
+  try { await PaviDB.init(); window.paviPublicDataLoaded = true; } catch (e) { console.error(e); }
   initVintagePageExperience();
   initPavizhidhalTheme();
   initDrawer();
@@ -525,6 +525,8 @@ function loadCategoryPosts(category) {
   const container = document.getElementById('postsContainer');
   const comingSoonBox = document.getElementById('comingSoonBox');
   if (!container) return;
+  // Keep the server-rendered homepage archive visible when Supabase is temporarily unavailable.
+  if (category === 'home' && window.paviPublicDataLoaded !== true && container.hasAttribute('data-server-rendered-home')) return;
   // Category pages are server-rendered for crawlers; preserve that authoritative HTML.
   if (container.hasAttribute('data-server-rendered-category')) return;
   const allPosts = getStoredPosts();
@@ -871,13 +873,14 @@ function renderHomepageEditorial() {
   };
   const featuredGrid = document.getElementById('featuredWorksGrid');
   const newWorksList = document.getElementById('newWorksList');
+  const preserveServerRenderedWorks = window.paviPublicDataLoaded !== true && !!document.querySelector('[data-server-rendered-home="true"]');
   const authorCard = document.getElementById('authorOfMonthCard');
   const empty = '<div class="editorial-empty">இன்னும் படைப்புகள் வெளியிடப்படவில்லை. விரைவில் பவிழிதழில் புதிய இலக்கிய மலர்கள் மலரும்.</div>';
 
   const issueSettings = safeParseJSON(localStorage.getItem('pavizhidhal_issue_settings'), {});
   const selectedIds = (latestIssue && Array.isArray(latestIssue.featuredPostIds) && latestIssue.featuredPostIds.length) ? latestIssue.featuredPostIds : (Array.isArray(issueSettings.featuredIds) ? issueSettings.featuredIds : []);
   const featuredPosts = selectedIds.length ? selectedIds.map(id => posts.find(post => post.id === id)).filter(Boolean).slice(0,3) : posts.slice(0,3);
-  if (featuredGrid) {
+  if (featuredGrid && !preserveServerRenderedWorks) {
     featuredGrid.innerHTML = featuredPosts.length ? featuredPosts.map((post, index) => `
       <article class="featured-work-card featured-work-${index + 1}">
         <span class="featured-number">0${index + 1}</span>
@@ -889,7 +892,7 @@ function renderHomepageEditorial() {
       </article>`).join('') : empty;
   }
 
-  if (newWorksList) {
+  if (newWorksList && !preserveServerRenderedWorks) {
     newWorksList.innerHTML = posts.length ? posts.slice(0, 5).map(post => `
       <a class="new-work-row" href="${readLink(post)}">
         <span class="new-work-mark">❧</span>
