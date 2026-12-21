@@ -9,10 +9,6 @@
       "dest": "/api/author"
     },
     {
-      "src": "^/$",
-      "dest": "/api/home"
-    },
-    {
       "src": "^/kavithai\\.html$",
       "dest": "/api/category?category=kavithai"
     },
