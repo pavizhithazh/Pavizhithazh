@@ -1707,80 +1707,71 @@ async function adminDeletePost(id) {
 })();
 
 
-/* PAVIZHITHAZH_SITE_SEARCH_V3 — compact live suggestions */
+/* PAVIZHITHAZH_SITE_SEARCH_V4 — bind suggestions to the existing compact header search only */
 (function () {
-  function initPaviSearch() {
-    let section = document.getElementById('paviSiteSearch');
-    if (!section) {
-      const header = document.querySelector('body > header');
-      if (!header) return;
-      section = document.createElement('section');
-      section.className = 'pavi-search-wrap';
-      section.id = 'paviSiteSearch';
-      section.setAttribute('aria-label', 'படைப்புகளைத் தேடுதல்');
-      section.innerHTML = '<form class="pavi-search-form" role="search" autocomplete="off"><label class="pavi-search-label" for="paviSearchInput">தேடல்</label><div class="pavi-search-control"><span class="pavi-search-icon" aria-hidden="true">⌕</span><input id="paviSearchInput" name="q" type="search" minlength="2" maxlength="80" placeholder="படைப்பு / எழுத்தாளர் பெயர்" autocomplete="off" aria-label="படைப்பு அல்லது எழுத்தாளர் பெயர்"></div></form><div class="pavi-search-results" id="paviSearchResults" role="listbox" aria-label="தேடல் முடிவுகள்" aria-live="polite" hidden></div>';
-      header.insertAdjacentElement('afterend', section);
-    }
-    if (section.dataset.searchBound === 'true') return;
-    section.dataset.searchBound = 'true';
-    const form = section.querySelector('form');
-    const input = section.querySelector('input');
-    const resultsBox = section.querySelector('.pavi-search-results');
-    const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-    let timer = null;
-    let controller = null;
-    let activeQuery = '';
-    const closeResults = () => { resultsBox.hidden = true; resultsBox.innerHTML = ''; };
-    async function search(query) {
-      if (controller) controller.abort();
-      controller = new AbortController();
-      activeQuery = query;
-      resultsBox.hidden = false;
-      resultsBox.innerHTML = '<p class="pavi-search-message">தேடுகிறது…</p>';
-      try {
-        const response = await fetch('/search?q=' + encodeURIComponent(query), {headers:{Accept:'application/json'},signal:controller.signal});
-        if (!response.ok) throw new Error('search');
-        const payload = await response.json();
-        if (input.value.trim() !== activeQuery) return;
-        const rows = Array.isArray(payload.results) ? payload.results : [];
-        if (!rows.length) {
-          resultsBox.innerHTML = '<p class="pavi-search-message">பொருத்தமான படைப்புகள் அல்லது எழுத்தாளர் பெயர்கள் கிடைக்கவில்லை.</p>';
-          return;
+  function initCompactHeaderSearch() {
+    const candidates = Array.from(document.querySelectorAll('form')).filter(form => {
+      if (form.closest('#paviSiteSearch')) return false;
+      const input = form.querySelector('input');
+      if (!input) return false;
+      const hint = ((input.placeholder || '') + ' ' + (input.getAttribute('aria-label') || '')).toLowerCase();
+      const buttonText = (form.querySelector('button')?.textContent || '').trim();
+      return input.type === 'search' || /தலைப்பு|படைப்பு|எழுத்தாளர்/.test(hint) || buttonText === 'தேடு';
+    });
+    candidates.forEach(form => {
+      if (form.dataset.paviLiveSearch === 'true') return;
+      const input = form.querySelector('input');
+      if (!input) return;
+      form.dataset.paviLiveSearch = 'true';
+      const host = form.parentElement || form;
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      let results = host.querySelector('.pavi-header-search-results');
+      if (!results) {
+        results = document.createElement('div');
+        results.className = 'pavi-header-search-results';
+        results.setAttribute('role', 'listbox');
+        results.setAttribute('aria-label', 'தேடல் முடிவுகள்');
+        results.setAttribute('aria-live', 'polite');
+        results.hidden = true;
+        host.appendChild(results);
+      }
+      const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      let timer = null, controller = null, activeQuery = '';
+      const close = () => { results.hidden = true; results.innerHTML = ''; };
+      async function search(query) {
+        if (controller) controller.abort();
+        controller = new AbortController();
+        activeQuery = query;
+        results.hidden = false;
+        results.innerHTML = '<p class="pavi-header-search-message">தேடுகிறது…</p>';
+        try {
+          const response = await fetch('/search?q=' + encodeURIComponent(query), {headers:{Accept:'application/json'},signal:controller.signal});
+          if (!response.ok) throw new Error('search');
+          const payload = await response.json();
+          if (input.value.trim() !== activeQuery) return;
+          const rows = Array.isArray(payload.results) ? payload.results : [];
+          results.innerHTML = rows.length ? rows.map(row =>
+            '<a class="pavi-header-search-result" role="option" href="' + esc(row.url) + '"><strong>' + esc(row.title) + '</strong><span>' + esc(row.author) + ' · ' + esc(row.category) + (row.date ? ' · ' + esc(row.date) : '') + '</span></a>'
+          ).join('') : '<p class="pavi-header-search-message">பொருத்தமான படைப்புகள் கிடைக்கவில்லை.</p>';
+        } catch (error) {
+          if (error.name !== 'AbortError') results.innerHTML = '<p class="pavi-header-search-message">தேடலை இப்போது முடிக்க முடியவில்லை.</p>';
         }
-        resultsBox.innerHTML = rows.map(row =>
-          '<a class="pavi-search-result" role="option" href="' + esc(row.url) + '"><span class="pavi-search-result-title">' + esc(row.title) + '</span><span class="pavi-search-result-meta">' + esc(row.author) + ' · ' + esc(row.category) + (row.date ? ' · ' + esc(row.date) : '') + '</span></a>'
-        ).join('');
-      } catch (error) {
-        if (error.name === 'AbortError') return;
-        resultsBox.innerHTML = '<p class="pavi-search-message">தேடலை இப்போது முடிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.</p>';
       }
-    }
-    input.addEventListener('input', () => {
-      const query = input.value.normalize('NFC').trim();
-      clearTimeout(timer);
-      if (controller) controller.abort();
-      if (query.length < 2) { closeResults(); return; }
-      timer = setTimeout(() => search(query), 220);
-    });
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      const query = input.value.normalize('NFC').trim();
-      if (query.length >= 2) search(query);
-    });
-    input.addEventListener('keydown', event => {
-      if (event.key === 'Escape') closeResults();
-      if (event.key === 'ArrowDown') {
-        const first = resultsBox.querySelector('a');
-        if (first) { event.preventDefault(); first.focus(); }
-      }
-    });
-    document.addEventListener('click', event => {
-      if (!section.contains(event.target)) closeResults();
-    });
-    input.addEventListener('focus', () => {
-      if (input.value.trim().length >= 2 && resultsBox.innerHTML) resultsBox.hidden = false;
+      input.addEventListener('input', () => {
+        const query = input.value.normalize('NFC').trim();
+        clearTimeout(timer);
+        if (controller) controller.abort();
+        if (query.length < 2) { close(); return; }
+        timer = setTimeout(() => search(query), 220);
+      });
+      form.addEventListener('submit', event => {
+        const query = input.value.normalize('NFC').trim();
+        if (query.length >= 2) { event.preventDefault(); search(query); }
+      });
+      input.addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
+      document.addEventListener('click', event => { if (!host.contains(event.target)) close(); });
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPaviSearch, {once:true});
-  else initPaviSearch();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initCompactHeaderSearch, {once:true});
+  else initCompactHeaderSearch();
 })();

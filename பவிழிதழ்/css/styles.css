@@ -1076,20 +1076,13 @@ header{position:relative}
 @media(max-width:520px){.pavi-search-panel{margin:10px 8px 14px;padding:12px}.pavi-search-heading small{font-size:.75rem}.pavi-search-controls{flex-direction:column}.pavi-search-controls button{width:100%}}
 
 
-/* PAVIZHITHAZH_SITE_SEARCH_V3 — tiny right-side search with live dropdown */
-.pavi-search-wrap{position:relative;z-index:30;width:250px;max-width:calc(100% - 24px);margin:7px max(12px,calc((100% - 1180px)/2)) 9px auto;padding:0;background:transparent;border:0;box-shadow:none}
-.pavi-search-form{display:flex;justify-content:flex-end;margin:0}
-.pavi-search-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.pavi-search-control{display:flex;align-items:center;gap:5px;width:100%;min-width:0;padding:2px 8px;background:#fffdf8;border:1px solid #cdbb9b;border-radius:18px;box-shadow:0 1px 4px rgba(72,42,20,.05)}
-.pavi-search-icon{font-family:Arial,sans-serif;font-size:1.2rem;line-height:1;color:#98703b}
-.pavi-search-control input{flex:1;width:100%;min-width:0;border:0!important;outline:0!important;box-shadow:none!important;background:transparent;padding:5px 1px;color:#39251b;font-family:'Mukta Malar',sans-serif;font-size:.8rem}
-.pavi-search-control input::placeholder{color:#8d7a63}
-.pavi-search-results{position:absolute;top:calc(100% + 5px);right:0;width:min(340px,calc(100vw - 24px));box-sizing:border-box;margin:0;padding:5px;background:#fffdf8;border:1px solid #d8c7a7;border-radius:8px;box-shadow:0 8px 22px rgba(55,35,20,.16);max-height:300px;overflow:auto}
-.pavi-search-results[hidden]{display:none}
-.pavi-search-result{display:block;padding:8px 9px;border-bottom:1px solid #eee2ca;text-decoration:none;color:#39251b;border-radius:5px}
-.pavi-search-result:last-child{border-bottom:0}
-.pavi-search-result:hover,.pavi-search-result:focus{background:#f7edd8;outline:0}
-.pavi-search-result-title{display:block;color:#64131b;font-weight:700;line-height:1.45;font-size:.86rem}
-.pavi-search-result-meta{display:block;margin-top:2px;color:#78634c;font-family:'Mukta Malar',sans-serif;font-size:.74rem;line-height:1.4}
-.pavi-search-message{margin:5px;padding:6px;color:#725b42;font-size:.8rem;text-align:center}
-@media(max-width:640px){.pavi-search-wrap{width:220px;max-width:calc(100% - 24px);margin:6px 12px 8px auto}.pavi-search-results{width:min(310px,calc(100vw - 24px));max-height:260px}}
+/* PAVIZHITHAZH_SITE_SEARCH_V4 — dropdown for existing small header search */
+.pavi-header-search-results{position:absolute;z-index:9999;top:calc(100% + 6px);right:0;width:min(340px,calc(100vw - 24px));max-height:300px;overflow:auto;box-sizing:border-box;padding:5px;background:#fffdf8;border:1px solid #d8c7a7;border-radius:8px;box-shadow:0 8px 22px rgba(55,35,20,.16)}
+.pavi-header-search-results[hidden]{display:none}
+.pavi-header-search-result{display:block;padding:8px 9px;border-bottom:1px solid #eee2ca;text-decoration:none;border-radius:5px}
+.pavi-header-search-result:last-child{border-bottom:0}
+.pavi-header-search-result:hover,.pavi-header-search-result:focus{background:#f7edd8;outline:0}
+.pavi-header-search-result strong{display:block;color:#64131b;font-size:.86rem;line-height:1.45}
+.pavi-header-search-result span{display:block;margin-top:2px;color:#78634c;font-family:'Mukta Malar',sans-serif;font-size:.74rem;line-height:1.4}
+.pavi-header-search-message{margin:5px;padding:6px;color:#725b42;font-size:.8rem;text-align:center}
+@media(max-width:640px){.pavi-header-search-results{width:min(310px,calc(100vw - 24px));max-height:260px}}
