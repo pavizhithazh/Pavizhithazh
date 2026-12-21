@@ -300,6 +300,62 @@ function initPaviNetworkAds(pageCategory){
  const footer=document.querySelector('footer');if(footer)footer.insertAdjacentElement('beforebegin',createPaviNetworkAdSlot());
 }
 
+function initPaviSearch() {
+  if (document.getElementById('paviSearchPanel')) return;
+  const main = document.querySelector('main');
+  if (!main) return;
+
+  const panel = document.createElement('details');
+  panel.id = 'paviSearchPanel';
+  panel.className = 'pavi-search-panel';
+  panel.innerHTML = `
+    <summary><span aria-hidden="true">⌕</span> படைப்புகளைத் தேடுங்கள் <small>எழுத்தாளர் பெயர் அல்லது படைப்புத் தலைப்பு</small></summary>
+    <form class="pavi-search-form" role="search">
+      <label class="pavi-search-label" for="paviSearchInput">எழுத்தாளர் பெயர் அல்லது படைப்பின் தலைப்பு</label>
+      <div class="pavi-search-controls">
+        <input id="paviSearchInput" type="search" maxlength="80" placeholder="உதா: கவிதைத் தலைப்பு அல்லது எழுத்தாளர் பெயர்" autocomplete="off">
+        <button type="submit">தேடுக</button>
+      </div>
+    </form>
+    <div id="paviSearchResults" class="pavi-search-results" aria-live="polite" aria-atomic="true"></div>`;
+  main.insertBefore(panel, main.firstChild);
+
+  const form = panel.querySelector('form');
+  const input = panel.querySelector('#paviSearchInput');
+  const results = panel.querySelector('#paviSearchResults');
+  const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const query = input.value.trim();
+    if (query.length < 2) {
+      results.innerHTML = '<p class="pavi-search-message">குறைந்தது இரண்டு எழுத்துகளை உள்ளிடுங்கள்.</p>';
+      input.focus();
+      return;
+    }
+    results.innerHTML = '<p class="pavi-search-message">தேடுகிறது…</p>';
+    const button = form.querySelector('button');
+    button.disabled = true;
+    try {
+      const response = await fetch('/api/search?q=' + encodeURIComponent(query), { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error('Search request failed');
+      const data = await response.json();
+      const items = Array.isArray(data.results) ? data.results : [];
+      if (!items.length) {
+        results.innerHTML = '<p class="pavi-search-message">இந்தப் பெயர் அல்லது தலைப்பில் வெளியிடப்பட்ட படைப்புகள் கிடைக்கவில்லை. வேறு சொல்லை முயற்சிக்கவும்.</p>';
+        return;
+      }
+      results.innerHTML = '<p class="pavi-search-count">கிடைத்த படைப்புகள்: ' + items.length + '</p>' +
+        items.map(item => '<a class="pavi-search-result" href="' + escapeHTML(item.url) + '"><strong>' + escapeHTML(item.title) + '</strong><span>' + escapeHTML(item.author) + (item.category ? ' · ' + escapeHTML(item.category) : '') + '</span></a>').join('');
+    } catch (error) {
+      console.error('Pavizhithazh search:', error);
+      results.innerHTML = '<p class="pavi-search-message">தேடலை இப்போது முடிக்க முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.</p>';
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   try { await PaviDB.init(); window.paviPublicDataLoaded = true; } catch (e) { console.error(e); }
   initVintagePageExperience();
@@ -307,6 +363,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initDrawer();
   loadCustomLogo();
   const pageCategory = document.body.getAttribute('data-category');
+  if (pageCategory !== 'admin') initPaviSearch();
   if(pageCategory==='admin') window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
   ensureSiteTagline(pageCategory);
   injectSocialIconBar(pageCategory);
