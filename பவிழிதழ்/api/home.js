@@ -126,6 +126,27 @@ module.exports = async function handler(req, res) {
       '<meta name="description" content="' + esc(description) + '">'
     );
 
+    const homeSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'பவிழிதழ் – தமிழ் இலக்கியப் படைப்புகள்',
+      description,
+      url: SITE + '/',
+      inLanguage: 'ta',
+      isPartOf: { '@type': 'WebSite', name: 'பவிழிதழ்', url: SITE + '/' },
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: Math.min(posts.length, 20),
+        itemListElement: posts.slice(0, 20).map((post, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: post.title || 'இலக்கியப் படைப்பு',
+          url: SITE + workUrl(post)
+        }))
+      }
+    };
+    html = html.replace('</head>', '<script type="application/ld+json">' + JSON.stringify(homeSchema).replace(/</g, '\\u003c') + '</script></head>');
+
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
     if (req.method === 'HEAD') return res.status(200).end();
