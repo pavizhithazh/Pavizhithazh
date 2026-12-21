@@ -43,5 +43,13 @@
     {
       "handle": "filesystem"
     }
-  ]
+  ],
+  "functions": {
+    "api/home.js": {
+      "includeFiles": "**/*.html"
+    },
+    "api/category.js": {
+      "includeFiles": "**/*.html"
+    }
+  }
 }
