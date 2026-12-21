@@ -346,7 +346,7 @@ function initPaviSearch() {
         return;
       }
       results.innerHTML = '<p class="pavi-search-count">கிடைத்த படைப்புகள்: ' + items.length + '</p>' +
-        items.map(item => '<a class="pavi-search-result" href="' + escapeHTML(item.url) + '"><strong>' + escapeHTML(item.title) + '</strong><span>' + escapeHTML(item.author) + (item.category ? ' · ' + escapeHTML(item.category) : '') + '</span></a>').join('');
+        items.map(item => '<div class="pavi-search-result"><a class="pavi-search-work" href="' + escapeHTML(item.url) + '"><strong>' + escapeHTML(item.title) + '</strong></a><span>' + escapeHTML(item.author) + (item.category ? ' · ' + escapeHTML(item.category) : '') + '</span><a class="pavi-search-author" href="' + escapeHTML(item.authorUrl) + '">இந்த எழுத்தாளரின் அனைத்துப் படைப்புகளையும் காண்க ↗</a></div>').join('');
     } catch (error) {
       console.error('Pavizhithazh search:', error);
       results.innerHTML = '<p class="pavi-search-message">தேடலை இப்போது முடிக்க முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.</p>';
