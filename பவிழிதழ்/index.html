@@ -55,16 +55,15 @@
 <div class="issue-notice">📜 தமிழ் இலக்கிய இதழ்கள் ஜனவரி, ஏப்ரல், ஜூலை, அக்டோபர் மாதங்களில் வெளியாகும். முதல் இதழ் 25 ஜனவரி 2027 அன்று வெளியிடப்படும்.</div>
 </header>
 
-<section class="pavi-search-wrap" id="paviSiteSearch" aria-label="பவிழிதழ் படைப்புகளைத் தேடுதல்">
-  <form class="pavi-search-form" role="search">
-    <label class="pavi-search-label" for="paviSearchInput">படைப்புகளைத் தேடுங்கள்</label>
+<section class="pavi-search-wrap" id="paviSiteSearch" aria-label="படைப்புகளைத் தேடுதல்">
+  <form class="pavi-search-form" role="search" autocomplete="off">
+    <label class="pavi-search-label" for="paviSearchInput">தேடல்</label>
     <div class="pavi-search-control">
       <span class="pavi-search-icon" aria-hidden="true">⌕</span>
-      <input id="paviSearchInput" name="q" type="search" minlength="2" maxlength="80" placeholder="தலைப்பு அல்லது படைப்பாளர் பெயரை உள்ளிடுங்கள்" autocomplete="off" aria-label="தேட வேண்டிய சொல்">
-      <button type="submit">தேடு</button>
+      <input id="paviSearchInput" name="q" type="search" minlength="2" maxlength="80" placeholder="படைப்பு / எழுத்தாளர் பெயர்" autocomplete="off" aria-label="படைப்பு அல்லது எழுத்தாளர் பெயர்">
     </div>
   </form>
-  <div class="pavi-search-results" id="paviSearchResults" aria-live="polite" hidden></div>
+  <div class="pavi-search-results" id="paviSearchResults" role="listbox" aria-label="தேடல் முடிவுகள்" aria-live="polite" hidden></div>
 </section>
 <div class="paviz-update-info">
   <span>◷</span>
