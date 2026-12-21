@@ -1,6 +1,7 @@
 const SUPABASE_URL = 'https://guuowevezqqscpppehcr.supabase.co';
 const SUPABASE_PUBLIC_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd1dW93ZXZlenFxc2NwcHBlaGNyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4MjQyNDQsImV4cCI6MjEwOTQwMDI0NH0.5Sc8JkcR_Njv2Oy9lI4TRfqQy0ikIRTS-Y10Ud0Cp2o';
 const SITE = 'https://www.pavizhithazh.com';
+const categories = { kavithai: 'கவிதை', kathai: 'சிறுகதை', katturai: 'கட்டுரை', aaivukatturai: 'இலக்கிய விமர்சனம்', kulandhai: 'குழந்தை இலக்கியம்' };
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -45,7 +46,7 @@ module.exports = async function handler(req, res) {
     const results = (Array.isArray(rows) ? rows : []).map(post => ({
       title: post.title || 'தலைப்பிடப்படாத படைப்பு',
       author: post.author || 'எழுத்தாளர்',
-      category: post.category || '',
+      category: categories[post.category] || 'இலக்கியப் படைப்பு',
       date: post.display_date || '',
       url: '/works/' + encodeURIComponent(slugify(post.title) + '--' + String(post.id))
     }));
