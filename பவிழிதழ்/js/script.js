@@ -348,41 +348,9 @@ function initCompactPaviSearch() {
   if (homeLoadMore) {
     homeLoadMore.addEventListener('click', () => {
       const hiddenCards = Array.from(document.querySelectorAll('#postsContainer [data-home-index][hidden]'));
-      const stage = homeLoadMore.dataset.loadStage || 'first';
-      const batchSize = stage === 'first' ? 75 : hiddenCards.length;
-      hiddenCards.slice(0, batchSize).forEach(card => { card.hidden = false; });
-      const remaining = document.querySelectorAll('#postsContainer [data-home-index][hidden]').length;
-      const status = document.getElementById('homeLoadMoreStatus');
-      if (remaining > 0 && stage === 'first') {
-        homeLoadMore.dataset.loadStage = 'remaining';
-        homeLoadMore.innerHTML = 'மீதமுள்ள அனைத்துப் படைப்புகளையும் காண்க <span aria-hidden="true">↓</span>';
-      } else {
-        homeLoadMore.hidden = true;
-      }
-      if (status) status.textContent = remaining
-        ? remaining + ' படைப்புகள் இன்னும் உள்ளன.'
-        : 'அனைத்துப் படைப்புகளும் காட்டப்பட்டுள்ளன.';
+      hiddenCards.forEach(card => { card.hidden = false; });
+      homeLoadMore.hidden = true;
     });
-  }
-document.addEventListener('DOMContentLoaded', async () => {
-  try { await PaviDB.init(); window.paviPublicDataLoaded = true; } catch (e) { console.error(e); }
-  initVintagePageExperience();
-  initPavizhidhalTheme();
-  initDrawer();
-  loadCustomLogo();
-  const pageCategory = document.body.getAttribute('data-category');
-  if (pageCategory !== 'admin') initCompactPaviSearch();
-  if(pageCategory==='admin') window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
-  ensureSiteTagline(pageCategory);
-  injectSocialIconBar(pageCategory);
-  loadSocialLinks();
-  const contactForm=document.getElementById('contactForm');
-  if(contactForm) contactForm.addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(contactForm);const subject=`பவிழிதழ் தொடர்பு – ${fd.get('reason')||'பொதுத் தொடர்பு'}`;const body=`பெயர்: ${fd.get('name')}\nதொலைபேசி: ${fd.get('phone')||'குறிப்பிடப்படவில்லை'}\nமின்னஞ்சல்: ${fd.get('email')}\nவகை: ${fd.get('reason')}\n\nசெய்தி:\n${fd.get('message')}`;location.href=`mailto:pavizhithazh@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;});
-  applySavedSiteSettings();
-  renderIssueDownloadLink();
-  if (pageCategory !== 'admin') { injectSubmissionNotice(); upgradePublicFooter(); injectRssLink(); initVisitorStats(); }
-  if (pageCategory === 'admin') {
-    initAdminPanel();
   } else if (pageCategory === 'read') {
     renderReadPage();
   } else if (pageCategory === 'author') {
