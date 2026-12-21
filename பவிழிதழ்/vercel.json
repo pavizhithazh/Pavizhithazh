@@ -1,6 +1,10 @@
 {
   "routes": [
     {
+      "src": "^/search$",
+      "dest": "/api/search"
+    },
+    {
       "src": "^/author\\.html$",
       "dest": "/api/author"
     },

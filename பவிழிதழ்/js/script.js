@@ -1705,3 +1705,59 @@ async function adminDeletePost(id) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',start,{once:true});
   else start();
 })();
+
+
+/* PAVIZHITHAZH_SITE_SEARCH_V1 */
+(function () {
+  function initPaviSearch() {
+    if (document.getElementById('paviSiteSearch')) return;
+    const header = document.querySelector('body > header');
+    if (!header) return;
+    const section = document.createElement('section');
+    section.className = 'pavi-search-wrap';
+    section.id = 'paviSiteSearch';
+    section.setAttribute('aria-label', 'பவிழிதழ் படைப்புகளைத் தேடுதல்');
+    section.innerHTML = '<form class="pavi-search-form" role="search"><label class="pavi-search-label" for="paviSearchInput">படைப்புகளைத் தேடுங்கள்</label><div class="pavi-search-control"><span class="pavi-search-icon" aria-hidden="true">⌕</span><input id="paviSearchInput" name="q" type="search" minlength="2" maxlength="80" placeholder="தலைப்பு அல்லது படைப்பாளர் பெயரை உள்ளிடுங்கள்" autocomplete="off" aria-label="தேட வேண்டிய சொல்"><button type="submit">தேடு</button></div></form><div class="pavi-search-results" id="paviSearchResults" aria-live="polite" hidden></div>';
+    header.insertAdjacentElement('afterend', section);
+    const form = section.querySelector('form');
+    const input = section.querySelector('input');
+    const resultsBox = section.querySelector('.pavi-search-results');
+    const button = section.querySelector('button');
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const query = input.value.trim();
+      if (query.length < 2) {
+        resultsBox.hidden = false;
+        resultsBox.innerHTML = '<p class="pavi-search-message">குறைந்தது இரண்டு எழுத்துகளை உள்ளிடுங்கள்.</p>';
+        input.focus();
+        return;
+      }
+      button.disabled = true;
+      button.textContent = 'தேடுகிறது…';
+      resultsBox.hidden = false;
+      resultsBox.innerHTML = '<p class="pavi-search-message">படைப்புகளைத் தேடுகிறோம்…</p>';
+      try {
+        const response = await fetch('/search?q=' + encodeURIComponent(query), {headers:{Accept:'application/json'}});
+        if (!response.ok) throw new Error('search');
+        const payload = await response.json();
+        const rows = Array.isArray(payload.results) ? payload.results : [];
+        if (!rows.length) {
+          resultsBox.innerHTML = '<p class="pavi-search-message">இந்தத் தேடலுக்குப் பொருந்தும் வெளியிடப்பட்ட படைப்புகள் கிடைக்கவில்லை.</p>';
+          return;
+        }
+        resultsBox.innerHTML = '<p class="pavi-search-count">' + rows.length + ' முடிவுகள்</p>' + rows.map(row =>
+          '<a class="pavi-search-result" href="' + esc(row.url) + '"><span class="pavi-search-result-title">' + esc(row.title) + '</span><span class="pavi-search-result-meta">' + esc(row.author) + ' · ' + esc(row.category) + (row.date ? ' · ' + esc(row.date) : '') + '</span></a>'
+        ).join('');
+      } catch (error) {
+        resultsBox.innerHTML = '<p class="pavi-search-message">தேடலை இப்போது முடிக்க முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.</p>';
+        console.error('Pavizhithazh search:', error);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'தேடு';
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPaviSearch, {once:true});
+  else initPaviSearch();
+})();
