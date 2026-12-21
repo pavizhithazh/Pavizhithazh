@@ -344,6 +344,22 @@ function initCompactPaviSearch() {
   document.addEventListener('click', event => { if (!wrap.contains(event.target)) close(); });
 }
 
+  // Load published content from Supabase before relying on the browser's empty local cache.
+  // Re-render the public listing after the database data and site settings arrive.
+  if (pageCategory !== 'admin') {
+    PaviDB.init().then(() => {
+      window.paviPublicDataLoaded = true;
+      if (pageCategory === 'home') {
+        loadCategoryPosts('home');
+        renderHomepageEditorial();
+      } else if (pageCategory && !['read', 'author', 'authors_list', 'certificates'].includes(pageCategory)) {
+        loadCategoryPosts(pageCategory);
+      }
+      loadContestsAndWinners();
+      applySavedSiteSettings();
+    }).catch(error => console.error('Public content loading failed:', error));
+  }
+
   if (pageCategory === 'read') {
     renderReadPage();
   } else if (pageCategory === 'author') {
