@@ -1,6 +1,10 @@
 {
   "routes": [
     {
+      "src": "^/author\\.html$",
+      "dest": "/api/author"
+    },
+    {
       "src": "^/$",
       "dest": "/api/home"
     },
@@ -50,6 +54,9 @@
     },
     "api/category.js": {
       "includeFiles": "**/*.html"
+    },
+    "api/author.js": {
+      "includeFiles": "author.html"
     }
   }
 }
