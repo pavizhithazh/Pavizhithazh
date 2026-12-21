@@ -348,11 +348,20 @@ function initCompactPaviSearch() {
   if (homeLoadMore) {
     homeLoadMore.addEventListener('click', () => {
       const hiddenCards = Array.from(document.querySelectorAll('#postsContainer [data-home-index][hidden]'));
-      hiddenCards.slice(0, 6).forEach(card => card.hidden = false);
+      const stage = homeLoadMore.dataset.loadStage || 'first';
+      const batchSize = stage === 'first' ? 75 : hiddenCards.length;
+      hiddenCards.slice(0, batchSize).forEach(card => { card.hidden = false; });
       const remaining = document.querySelectorAll('#postsContainer [data-home-index][hidden]').length;
       const status = document.getElementById('homeLoadMoreStatus');
-      if (status) status.textContent = remaining ? 'மேலும் ' + remaining + ' படைப்புகள் உள்ளன.' : 'அனைத்துப் படைப்புகளும் காட்டப்பட்டுள்ளன.';
-      if (!remaining) homeLoadMore.hidden = true;
+      if (remaining > 0 && stage === 'first') {
+        homeLoadMore.dataset.loadStage = 'remaining';
+        homeLoadMore.innerHTML = 'மீதமுள்ள அனைத்துப் படைப்புகளையும் காண்க <span aria-hidden="true">↓</span>';
+      } else {
+        homeLoadMore.hidden = true;
+      }
+      if (status) status.textContent = remaining
+        ? remaining + ' படைப்புகள் இன்னும் உள்ளன.'
+        : 'அனைத்துப் படைப்புகளும் காட்டப்பட்டுள்ளன.';
     });
   }
 document.addEventListener('DOMContentLoaded', async () => {

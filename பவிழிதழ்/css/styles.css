@@ -1050,3 +1050,68 @@ header{position:relative}
 .pavi-compact-search-result span{display:block;margin-top:2px;color:#78634c;font-size:.72rem;line-height:1.4}
 .pavi-compact-search-message{margin:5px;padding:6px;color:#725b42;font-size:.78rem;text-align:center}
 @media(max-width:640px){.pavi-compact-search{width:225px;margin:5px 12px 4px auto}.pavi-compact-search-results{width:min(310px,calc(100vw - 24px));max-height:260px}}
+
+
+/* Pavizhithazh home archive — branded progressive reveal */
+.home-load-more-wrap{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:100%;
+  margin:30px auto 42px;
+  padding:4px 16px;
+  box-sizing:border-box;
+}
+.home-load-more{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  min-height:44px;
+  max-width:100%;
+  padding:11px 25px;
+  border:1px solid #8a2530;
+  border-radius:28px;
+  background:linear-gradient(135deg,#741722 0%,#9a2b32 100%);
+  color:#fff8e8;
+  box-shadow:0 4px 12px rgba(92,20,29,.16);
+  font-family:inherit;
+  font-size:.94rem;
+  font-weight:600;
+  letter-spacing:.01em;
+  cursor:pointer;
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.home-load-more span{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:23px;
+  height:23px;
+  border:1px solid rgba(255,248,232,.5);
+  border-radius:50%;
+  font-size:.85rem;
+  line-height:1;
+}
+.home-load-more:hover{
+  background:linear-gradient(135deg,#5f111b 0%,#81202a 100%);
+  box-shadow:0 6px 16px rgba(92,20,29,.22);
+  transform:translateY(-1px);
+}
+.home-load-more:focus-visible{
+  outline:3px solid #d9b86f;
+  outline-offset:3px;
+}
+.home-load-more[hidden]{display:none!important}
+.home-load-more-status{
+  margin:0;
+  color:#80664a;
+  font-size:.78rem;
+  text-align:center;
+}
+@media(max-width:600px){
+  .home-load-more-wrap{margin:22px auto 30px}
+  .home-load-more{min-height:42px;padding:10px 19px;font-size:.86rem}
+}

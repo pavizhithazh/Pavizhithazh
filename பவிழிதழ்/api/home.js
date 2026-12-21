@@ -53,7 +53,7 @@ function workCard(post, index) {
   const image = post.image_url
     ? '<img class="post-preview-image" src="' + esc(post.image_url) + '" alt="' + esc(post.title || 'படைப்பு') + '" loading="lazy">'
     : '';
-  return '<article class="post-card post-preview-card" data-server-rendered-post data-home-index="' + index + '"' + (index >= 6 ? ' hidden' : '') + '>' +
+  return '<article class="post-card post-preview-card" data-server-rendered-post data-home-index="' + index + '"' + (index >= 25 ? ' hidden' : '') + '>' +
     '<div class="post-author-bar"><img src="' + esc(avatar) + '" class="author-avatar" alt="' + esc(post.author || 'எழுத்தாளர்') + '" loading="lazy"><div>' +
     '<a class="author-name" href="/author.html?name=' + encodeURIComponent(post.author || '') + '">' + esc(post.author || 'எழுத்தாளர்') + '</a>' +
     '<div class="post-preview-date">' + esc(post.display_date || '') + '</div></div></div>' +
@@ -75,24 +75,33 @@ module.exports = async function handler(req, res) {
       select: 'id,title,author,category,content,author_avatar_url,image_url,display_date,created_at',
       published: 'eq.true',
       order: 'created_at.desc',
-      limit: '100'
+      limit: '1000'
     }).toString();
 
-    const response = await fetch(endpoint, {
-      headers: {
-        apikey: SUPABASE_PUBLIC_KEY,
-        Authorization: 'Bearer ' + SUPABASE_PUBLIC_KEY,
-        Accept: 'application/json'
+    const posts = [];
+    let rangeStart = 0;
+    while (true) {
+      const rangeEnd = rangeStart + 999;
+      const response = await fetch(endpoint, {
+        headers: {
+          apikey: SUPABASE_PUBLIC_KEY,
+          Authorization: 'Bearer ' + SUPABASE_PUBLIC_KEY,
+          Accept: 'application/json',
+          Range: rangeStart + '-' + rangeEnd
+        }
+      });
+
+      if (!response.ok) {
+        console.error('Homepage Supabase response:', response.status, await response.text());
+        return res.status(502).send('முகப்புப் பக்கப் படைப்புகளை இப்போது ஏற்ற முடியவில்லை.');
       }
-    });
 
-    if (!response.ok) {
-      console.error('Homepage Supabase response:', response.status, await response.text());
-      return res.status(502).send('முகப்புப் பக்கப் படைப்புகளை இப்போது ஏற்ற முடியவில்லை.');
+      const rows = await response.json();
+      const batch = Array.isArray(rows) ? rows : [];
+      posts.push(...batch);
+      if (batch.length < 1000) break;
+      rangeStart += 1000;
     }
-
-    const rows = await response.json();
-    const posts = Array.isArray(rows) ? rows : [];
     const htmlPath = require('path').join(__dirname, '..', 'index.html');
     const fs = require('fs');
     let html = fs.readFileSync(htmlPath, 'utf8');
@@ -115,7 +124,7 @@ module.exports = async function handler(req, res) {
       '<div id="postsContainer"></div>',
       '<div id="postsContainer" data-server-rendered-home="true">' +
         (archive || '<p class="editorial-empty">இந்தப் பகுதியில் தற்போது வெளியிடப்பட்ட படைப்புகள் இல்லை.</p>') + '</div>' +
-        (posts.length > 6 ? '<div class="home-load-more-wrap"><button type="button" id="homeLoadMore" class="home-load-more">மேலும் படைப்புகளைக் காண்க</button><p class="home-load-more-status" id="homeLoadMoreStatus" aria-live="polite"></p></div>' : '')
+        (posts.length > 25 ? '<div class="home-load-more-wrap"><button type="button" id="homeLoadMore" class="home-load-more" data-load-stage="first">மேலும் ' + Math.min(75, posts.length - 25) + ' படைப்புகளைக் காண்க <span aria-hidden="true">↓</span></button><p class="home-load-more-status" id="homeLoadMoreStatus" aria-live="polite"></p></div>' : '')
     );
     if (posts.length) html = html.replace('id="comingSoonBox"', 'id="comingSoonBox" hidden');
 
