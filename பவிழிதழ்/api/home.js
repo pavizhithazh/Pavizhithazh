@@ -1,5 +1,5 @@
 const SUPABASE_URL = 'https://guuowevezqqscpppehcr.supabase.co';
-const SUPABASE_PUBLIC_KEY = 'sb_publishable_HonZEhmBJBT5N34Ub3XAIg_UWZPKGk';
+const SUPABASE_PUBLIC_KEY = 'sb_publishable_HonZEhmBJBT5N34Ub3XAIg_UWZPKGkD';
 const SITE = 'https://www.pavizhithazh.com';
 
 const categories = {
@@ -93,7 +93,7 @@ module.exports = async function handler(req, res) {
 
     const rows = await response.json();
     const posts = Array.isArray(rows) ? rows : [];
-    const htmlPath = require('path').join(process.cwd(), 'index.html');
+    const htmlPath = require('path').join(__dirname, '..', 'index.html');
     const fs = require('fs');
     let html = fs.readFileSync(htmlPath, 'utf8');
 
