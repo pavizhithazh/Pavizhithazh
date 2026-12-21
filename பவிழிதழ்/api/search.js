@@ -33,7 +33,6 @@ module.exports = async function handler(req, res) {
     const response = await fetch(endpoint, {
       headers: {
         apikey: SUPABASE_PUBLIC_KEY,
-        Authorization: 'Bearer ' + SUPABASE_PUBLIC_KEY,
         Accept: 'application/json'
       }
     });
