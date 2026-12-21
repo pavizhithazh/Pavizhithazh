@@ -783,6 +783,8 @@ function loadAuthorsList() {
 }
 
 function loadAuthorProfile() {
+  const serverRenderedContainer = document.getElementById('authorPostsContainer');
+  if (serverRenderedContainer && serverRenderedContainer.hasAttribute('data-server-rendered-author')) return;
   const urlParams = new URLSearchParams(window.location.search);
   const authorName = urlParams.get('name') || '';
   const container = document.getElementById('authorPostsContainer');
