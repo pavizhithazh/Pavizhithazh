@@ -305,20 +305,26 @@ function initPaviSearch() {
   const main = document.querySelector('main');
   if (!main) return;
 
-  const panel = document.createElement('details');
+  // Keep search immediately visible on every public page instead of hiding it
+  // inside a collapsed disclosure panel.
+  const panel = document.createElement('section');
   panel.id = 'paviSearchPanel';
   panel.className = 'pavi-search-panel';
+  panel.setAttribute('aria-label', 'பவிழிதழ் படைப்புத் தேடல்');
   panel.innerHTML = `
-    <summary><span aria-hidden="true">⌕</span> படைப்புகளைத் தேடுங்கள் <small>எழுத்தாளர் பெயர் அல்லது படைப்புத் தலைப்பு</small></summary>
+    <div class="pavi-search-heading"><span class="pavi-search-icon" aria-hidden="true">⌕</span><div><strong>படைப்புகளைத் தேடுங்கள்</strong><small>எழுத்தாளர் பெயர் அல்லது படைப்புத் தலைப்பு மூலம் தேடலாம்</small></div></div>
     <form class="pavi-search-form" role="search">
-      <label class="pavi-search-label" for="paviSearchInput">எழுத்தாளர் பெயர் அல்லது படைப்பின் தலைப்பு</label>
+      <label class="pavi-search-label" for="paviSearchInput">எதைத் தேடுகிறீர்கள்?</label>
       <div class="pavi-search-controls">
-        <input id="paviSearchInput" type="search" maxlength="80" placeholder="உதா: கவிதைத் தலைப்பு அல்லது எழுத்தாளர் பெயர்" autocomplete="off">
-        <button type="submit">தேடுக</button>
+        <input id="paviSearchInput" type="search" maxlength="80" placeholder="எழுத்தாளர் பெயர் / படைப்பின் தலைப்பு" autocomplete="off">
+        <button type="submit"><span aria-hidden="true">⌕</span> தேடுக</button>
       </div>
     </form>
     <div id="paviSearchResults" class="pavi-search-results" aria-live="polite" aria-atomic="true"></div>`;
-  main.insertBefore(panel, main.firstChild);
+
+  const anchor = document.querySelector('.paviz-update-info') || document.querySelector('header');
+  if (anchor && anchor.parentNode) anchor.insertAdjacentElement('afterend', panel);
+  else main.parentNode.insertBefore(panel, main);
 
   const form = panel.querySelector('form');
   const input = panel.querySelector('#paviSearchInput');
