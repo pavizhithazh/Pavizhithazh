@@ -344,6 +344,9 @@ function initCompactPaviSearch() {
   document.addEventListener('click', event => { if (!wrap.contains(event.target)) close(); });
 }
 
+document.addEventListener('DOMContentLoaded', () => {
+  const pageCategory = document.body.getAttribute('data-category') || 'home';
+
   // Restore the reader search field below the site header on public pages.
   if (pageCategory !== 'admin') initCompactPaviSearch();
 
