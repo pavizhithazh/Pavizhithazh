@@ -1,5 +1,5 @@
 const SUPABASE_URL = 'https://guuowevezqqscpppehcr.supabase.co';
-const SUPABASE_PUBLIC_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd1dW93ZXZlenFxc2NwcHBlaGNyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4MjQyNDQsImV4cCI6MjEwOTQwMDI0NH0.5Sc8JkcR_Njv2Oy9lI4TRfqQy0ikIRTS-Y10Ud0Cp2o';
+const SUPABASE_PUBLIC_KEY = 'sb_publishable_HonZEhmBJBT5N34Ub3XAIg_UWZPKGkD';
 const SITE = 'https://www.pavizhithazh.com';
 const categories = { kavithai: 'கவிதை', kathai: 'சிறுகதை', katturai: 'கட்டுரை', aaivukatturai: 'இலக்கிய விமர்சனம்', kulandhai: 'குழந்தை இலக்கியம்' };
 
