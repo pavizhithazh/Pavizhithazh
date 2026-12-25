@@ -354,6 +354,18 @@ document.addEventListener('DOMContentLoaded', () => {
   initDrawer();
 
 
+  // Admin pages must invoke the Supabase email/password login gate before dashboard access.
+  if (pageCategory === 'admin') {
+    initAdminPanel().catch(error => {
+      console.error('Admin initialization failed:', error);
+      const message = document.createElement('p');
+      message.className = 'admin-auth-error';
+      message.setAttribute('role', 'alert');
+      message.textContent = 'நிர்வாக உள்நுழைவைத் தொடங்க முடியவில்லை. பக்கத்தைப் புதுப்பித்து மீண்டும் முயற்சிக்கவும்.';
+      document.body.prepend(message);
+    });
+  }
+
   // Restore the reader search field below the site header on public pages.
   if (pageCategory !== 'admin') initCompactPaviSearch();
 
