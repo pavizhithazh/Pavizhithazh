@@ -347,6 +347,13 @@ function initCompactPaviSearch() {
 document.addEventListener('DOMContentLoaded', () => {
   const pageCategory = document.body.getAttribute('data-category') || 'home';
 
+  // Restore the shared page experience and navigation on every page.
+  // These initializers were defined but had not been invoked.
+  initVintagePageExperience();
+  initPavizhidhalTheme();
+  initDrawer();
+
+
   // Restore the reader search field below the site header on public pages.
   if (pageCategory !== 'admin') initCompactPaviSearch();
 
