@@ -475,6 +475,10 @@ function injectSocialIconBar(category){
   header.appendChild(nav);
 }
 function loadSocialLinks(){
+  // Keep old menu/bookmark links working while presenting the new reader-facing URL.
+  document.querySelectorAll('a[href="aaivukatturai.html"],a[href="/aaivukatturai.html"]').forEach(link=>{
+    link.setAttribute('href','ilakkiya-vimarsanam.html');
+  });
   const social=safeParseJSON(localStorage.getItem('pavizhidhal_social'),{})||{};
   const setLink=(el,key)=>{if(!el)return;const href=safeSocialUrl(social[key],key);if(href){el.href=href;el.hidden=false;el.target='_blank';el.rel='noopener noreferrer';}else{el.removeAttribute('href');el.hidden=true;}};
   [['footerWa','wa'],['footerFb','fb'],['footerInsta','insta'],['footerYt','yt']].forEach(([id,key])=>setLink(document.getElementById(id),key));
