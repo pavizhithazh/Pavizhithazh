@@ -392,6 +392,7 @@ document.addEventListener('DOMContentLoaded', () => {
         loadCategoryPosts(pageCategory);
       }
       loadContestsAndWinners();
+      loadSocialLinks();
       applySavedSiteSettings();
     }).catch(error => console.error('Public content loading failed:', error));
   }
