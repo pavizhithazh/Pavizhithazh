@@ -1588,11 +1588,16 @@ async function adminDeletePost(id) {
 
 
 
-/* PAVIZHITHAZH_ADS_V3 */
-/* Adsterra display banners: one per listing/reading page, at contextual reserved points only. */
+/* PAVIZHITHAZH_ADS_V4 */
+/* Adsterra banners: use isolated parser-loaded frames so the provider's document.write code
+   runs inside its own frame, never against the reader's page. */
 (function () {
   const page = (window.location.pathname || '').toLowerCase().split('/').pop() || 'index.html';
-  if (['admin.html', 'issue-print.html', 'certificate-demo.html'].includes(page) || document.querySelector('.contest-page')) return;
+  if (
+    ['admin.html', 'issue-print.html', 'certificate-demo.html'].includes(page) ||
+    document.body.classList.contains('contest-page') ||
+    document.querySelector('.contest-page')
+  ) return;
 
   const mobile = window.matchMedia('(max-width: 767px)').matches;
   const units = {
@@ -1602,108 +1607,139 @@ async function adminDeletePost(id) {
     box: { key: 'c0ab99deb112065e167f14ec5fab4aff', width: 300, height: 250 }
   };
   const banner = mobile ? units.small : units.wide;
-  let queue = [];
-  let loading = false;
+  const midBanner = mobile ? units.small : units.medium;
 
-  function enqueue(unit, beforeNode, parent) {
-    if (!unit || !parent || !beforeNode || !beforeNode.parentNode) return;
-    if (beforeNode.parentNode.querySelector(':scope > .pavizhithazh-adsterra-slot')) return;
+  function createSlot(unit, id) {
     const slot = document.createElement('aside');
+    slot.id = id;
     slot.className = 'pavizhithazh-adsterra-slot';
     slot.setAttribute('aria-label', 'விளம்பரம்');
     slot.dataset.adsterraKey = unit.key;
+
     const label = document.createElement('span');
     label.className = 'pavizhithazh-adsterra-label';
     label.textContent = 'விளம்பரம்';
+
     const frame = document.createElement('div');
     frame.className = 'pavizhithazh-adsterra-frame';
-    slot.append(label,frame);
-    beforeNode.parentNode.insertBefore(slot, beforeNode);
-    queue.push({unit,frame});
-    loadNext();
-  }
 
-  function loadNext() {
-    if (loading || !queue.length) return;
-    loading = true;
-    const {unit,frame} = queue.shift();
-    window.atOptions = {key:unit.key,format:'iframe',height:unit.height,width:unit.width,params:{}};
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = 'https://bauval.org/22/' + unit.key;
-    script.onload = script.onerror = function () {
-      loading = false;
-      loadNext();
+    const iframe = document.createElement('iframe');
+    iframe.title = 'பவிழிதழ் விளம்பரம்';
+    iframe.width = String(unit.width);
+    iframe.height = String(unit.height);
+    iframe.loading = 'lazy';
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.style.width = unit.width + 'px';
+    iframe.style.height = unit.height + 'px';
+    iframe.style.maxWidth = '100%';
+    iframe.style.border = '0';
+    iframe.style.display = 'block';
+
+    // Adsterra's supplied banner loader uses document.write. Loading it as a
+    // parser-inserted script inside srcdoc keeps that write isolated from our page.
+    const options = {
+      key: unit.key,
+      format: 'iframe',
+      height: unit.height,
+      width: unit.width,
+      params: {}
     };
-    frame.appendChild(script);
+    iframe.srcdoc =
+      '<!doctype html><html><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+      '<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:transparent}*{max-width:100%;box-sizing:border-box}</style>' +
+      '</head><body><script>var atOptions=' + JSON.stringify(options) + ';<\/script>' +
+      '<script src="https://bauval.org/22/' + unit.key + '"><\/script></body></html>';
+
+    frame.appendChild(iframe);
+    slot.append(label, frame);
+    return slot;
   }
 
-  function placeBetweenCards(container) {
-    if (!container || container.dataset.adsPlaced === 'yes') return;
-    const cards = Array.from(container.children).filter(el => el.matches('article.post-preview-card, article.post-card, .post-card'));
-    // One banner per listing container, only after a useful amount of content.
-    if (cards.length < 5) return;
-    container.dataset.adsPlaced = 'yes';
-    enqueue(banner, cards[4], container);
+  function insertAfter(target, unit, id) {
+    if (!target || !target.parentNode || document.getElementById(id)) return;
+    target.insertAdjacentElement('afterend', createSlot(unit, id));
   }
 
-  function placeContentAds() {
+  function insertBefore(target, unit, id) {
+    if (!target || !target.parentNode || document.getElementById(id)) return;
+    target.parentNode.insertBefore(createSlot(unit, id), target);
+  }
+
+  function placeListingAds(container) {
+    if (!container) return;
+
+    const intro = document.getElementById('comingSoonBox');
+    if (intro && intro.parentNode) {
+      insertAfter(intro, banner, 'pavi-ad-list-top');
+    } else {
+      insertBefore(container, banner, 'pavi-ad-list-top');
+    }
+
+    const cards = Array.from(container.children).filter(el =>
+      el.matches('article.post-preview-card, article.post-card, .post-card')
+    );
+
+    if (cards.length >= 5) {
+      insertAfter(cards[4], midBanner, 'pavi-ad-list-middle');
+    }
+
+    // Short lists still receive two separate ad positions; longer lists receive a
+    // third, after the list. No ad is inserted inside a post card or written content.
+    if (cards.length < 5 || cards.length >= 10) {
+      insertAfter(container, units.box, 'pavi-ad-list-bottom');
+    }
+  }
+
+  function placeStaticAds(main, footer) {
+    const header = document.querySelector('header');
+    if (header) insertAfter(header, banner, 'pavi-ad-page-top');
+    else if (main) insertBefore(main, banner, 'pavi-ad-page-top');
+
+    if (footer) {
+      insertBefore(footer, units.box, 'pavi-ad-page-bottom');
+    } else if (main) {
+      insertAfter(main, units.box, 'pavi-ad-page-bottom');
+    }
+
+    if (!main) return;
+
+    const sections = Array.from(main.children).filter(el =>
+      el.matches('section, article, .post-card') &&
+      !el.classList.contains('pavizhithazh-adsterra-slot')
+    );
+    if (sections.length >= 6) {
+      insertBefore(sections[Math.floor(sections.length / 2)], midBanner, 'pavi-ad-page-middle');
+      return;
+    }
+
+    // Long legal/text pages use complete heading boundaries, never paragraph interiors.
+    const headings = Array.from(main.querySelectorAll(':scope > h3'));
+    if (headings.length >= 6) {
+      insertBefore(headings[Math.floor(headings.length / 2)], midBanner, 'pavi-ad-page-middle');
+    }
+  }
+
+  function start() {
     const main = document.querySelector('main');
     const footer = document.querySelector('footer');
     if (!main || !footer) return;
 
     const posts = document.getElementById('postsContainer');
-    if (posts) placeBetweenCards(posts);
-
-    if (document.body.dataset.category === 'read' || page === 'read.html') {
-      // Keep the complete literary work and its comments uninterrupted.
-      // The banner is placed only after the entire reading container.
-      const reading = document.getElementById('readingContainer');
-      if (reading && reading.children.length && !document.getElementById('pavizhithazh-reading-ad')) {
-        const slot = document.createElement('aside');
-        slot.id = 'pavizhithazh-reading-ad';
-        slot.className = 'pavizhithazh-adsterra-slot';
-        slot.setAttribute('aria-label','விளம்பரம்');
-        const label = document.createElement('span');
-        label.className = 'pavizhithazh-adsterra-label';
-        label.textContent = 'விளம்பரம்';
-        const frame = document.createElement('div');
-        frame.className = 'pavizhithazh-adsterra-frame';
-        slot.append(label,frame);
-        reading.insertAdjacentElement('afterend',slot);
-        queue.push({unit:units.box,frame});
-        loadNext();
-      }
+    if (posts) {
+      placeListingAds(posts);
+      new MutationObserver(() => placeListingAds(posts)).observe(posts, { childList: true });
       return;
     }
 
-    // Static editorial pages: place ads only between complete top-level sections/cards.
-    if (posts) return;
-    if (main.dataset.contentAdsPlaced === 'yes') return;
-    const blocks = Array.from(main.children).filter(el =>
-      !el.matches('h1,h2,h3,.page-heading') &&
-      !el.classList.contains('pavizhithazh-adsterra-slot')
-    );
-    if (blocks.length < 3) return;
-    main.dataset.contentAdsPlaced = 'yes';
-    const firstPoint = blocks[Math.min(2, blocks.length-1)];
-    enqueue(mobile ? units.small : units.medium, firstPoint, main);
-    if (blocks.length >= 7) {
-      const secondPoint = blocks[Math.min(6, blocks.length-1)];
-      if (secondPoint !== firstPoint) enqueue(mobile ? units.small : units.wide, secondPoint, main);
-    }
+    // Reading pages get one modest banner above the work and one after the complete
+    // work/comment area. Neither is placed between poem/story lines or comments.
+    placeStaticAds(main, footer);
   }
 
-  function start() {
-    placeContentAds();
-    const posts = document.getElementById('postsContainer');
-    const reading = document.getElementById('readingContainer');
-    [posts,reading].filter(Boolean).forEach(target => {
-      new MutationObserver(() => placeContentAds()).observe(target,{childList:true,subtree:false});
-    });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start, { once: true });
+  } else {
+    start();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',start,{once:true});
-  else start();
 })();
-
-
