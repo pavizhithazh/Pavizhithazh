@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+
+<html lang="ta">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>இலக்கிய விமர்சனம் - பவிழிதழ்</title>
+<meta name="description" content="தமிழ் இலக்கிய நூல்கள், படைப்புகள், மொழிநடை மற்றும் கருத்தாக்கங்களை ஆராயும் இலக்கிய விமர்சனங்களை பவிழிதழில் வாசிக்கவும்.">
+<link href="css/styles.css" rel="stylesheet"/>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4729946251252363" crossorigin="anonymous"></script>
+<link rel="icon" type="image/png" href="images/pavizhithazh-favicon.png?v=20261121"/>
+
+<link rel="canonical" href="https://www.pavizhithazh.com/ilakkiya-vimarsanam.html">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#6b1018"><link rel="apple-touch-icon" href="/images/pavizhithazh-pigeon-logo.png">
+</head>
+<body data-category="aaivukatturai">
+<button class="nav-toggle-btn" id="navToggleBtn">☰ பொருளடக்கம்</button>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="side-drawer" id="sideDrawer">
+<div class="drawer-header">
+<h3>பொருளடக்கம்</h3>
+<button class="close-btn" id="closeDrawerBtn">×</button>
+</div>
+<ul class="drawer-menu">
+<li><a href="index.html">முகப்பு</a></li>
+<li><a href="kavithai.html">கவிதைகள்</a></li>
+<li><a href="kathai.html">சிறுகதைகள்</a></li>
+<li><a href="katturai.html">கட்டுரைகள்</a></li>
+<li><a class="active" href="ilakkiya-vimarsanam.html">இலக்கிய விமர்சனம்</a></li>
+<li><a href="kulandhai.html">குழந்தை இலக்கியம்</a></li>
+<li><a href="authors.html">எழுத்தாளர்கள்</a></li>
+      <li><a href="certificates.html">சான்றிதழ்கள்</a></li>
+<li><a href="about.html">எங்களைப் பற்றி &amp; தொடர்பு</a></li>
+</ul>
+</aside>
+<header>
+<div class="header-top">
+<div class="logo-container"><img alt="பவிழிதழ்" id="siteLogo" src="images/logo.svg"/></div>
+<div class="header-text">
+<h1 class="site-title">பவிழிதழ்</h1>
+<div class="kural-box">குறள் 521: "கொக்கொக்க கூம்பும் பருவத்து மற்றதன்<br/>குத்தொக்க சீர்த்த இடத்து."</div>
+</div>
+</div>
+</header>
+<div class="paviz-update-info">
+  <span>◷</span>
+  இணையதள இறுதிப் புதுப்பிப்பு:
+  <time id="websiteUpdateDate">ஏற்றப்படுகிறது...</time>
+</div>
+
+<style>
+.paviz-update-info {
+  text-align: center;
+  font-size: 11px;
+  color: #888;
+  padding: 7px;
+  margin: 5px auto;
+}
+</style>
+
+<script>
+async function loadWebsiteUpdateDate() {
+  const dateElement = document.getElementById("websiteUpdateDate");
+  if (!dateElement) return;
+  try {
+    const updatedDate = await PaviDB.getWebsiteUpdatedDate();
+    if (!updatedDate) {
+      dateElement.textContent = "தகவல் கிடைக்கவில்லை";
+      return;
+    }
+    const date = new Date(updatedDate + "T00:00:00");
+    dateElement.textContent = date.toLocaleDateString("ta-IN");
+  } catch (error) {
+    console.error("Website update date:", error);
+    dateElement.textContent = "தகவல் கிடைக்கவில்லை";
+  }
+}
+window.addEventListener("load", loadWebsiteUpdateDate);
+</script>
+
+<main class="container">
+<h2 class="page-heading">இலக்கிய விமர்சனம்</h2>
+      
+
+
+<div class="coming-soon-box" id="comingSoonBox">
+<h2>இலக்கிய விமர்சனங்கள்</h2>
+<p>இலக்கியப் படைப்புகள், நூல்கள், மொழிநடை மற்றும் கருத்தாக்கங்களை ஆராய்ந்து எழுதப்பட்ட விமர்சனங்கள் இங்கே இடம்பெறும்.</p>
+</div>
+<div id="postsContainer"></div>
+</main>
+<footer><p class="footer-founder"><strong>நிறுவனர் மற்றும் ஒருங்கிணைப்பாளர்:</strong> செல்வி இரா. பவித்ரா</p><p class="footer-contact-standard">பவிழிதழ் குழுவினர்</p><p style="font-size:0.8rem;">© 2026 பவிழிதழ்.</p><nav class="legal-footer-links" aria-label="சட்ட மற்றும் தகவல் இணைப்புகள்"><a href="privacy-policy.html">தனியுரிமைக் கொள்கை</a><a href="terms.html">பயன்பாட்டு விதிமுறைகள்</a><a href="about.html">தொடர்பு</a></nav></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-config.js"></script><script src="js/analytics-config.js"></script><script src="js/script.js"></script>
+<script src="/js/pwa.js" defer></script>
+</body>
+</html>
