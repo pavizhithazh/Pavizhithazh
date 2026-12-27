@@ -472,7 +472,7 @@ function injectSocialIconBar(category){
   const header=document.querySelector('header');if(!header||header.querySelector('.social-icon-bar'))return;
   const nav=document.createElement('nav');nav.className='social-icon-bar';nav.setAttribute('aria-label','பவிழிதழின் சமூக வலைதளங்கள்');
   const labels={wa:'WhatsApp',fb:'Facebook',insta:'Instagram',yt:'YouTube'};
-  Object.entries(labels).forEach(([key,label])=>{const a=document.createElement('a');a.dataset.social=key;a.className=`social-icon-link social-${key}`;a.href='#';a.target='_blank';a.rel='noopener noreferrer';a.title=label;a.setAttribute('aria-label',label);a.innerHTML=socialIconMarkup(key);a.hidden=true;nav.appendChild(a);});
+  Object.entries(labels).forEach(([key,label])=>{const a=document.createElement('a');a.dataset.social=key;a.className=`social-icon-link social-${key}`;a.removeAttribute('href');a.target='_blank';a.rel='noopener noreferrer';a.title=label;a.setAttribute('aria-label',label);a.innerHTML=socialIconMarkup(key);a.hidden=true;nav.appendChild(a);});
   header.appendChild(nav);
 }
 function loadSocialLinks(){
@@ -498,7 +498,7 @@ function loadSocialLinks(){
         const link=document.createElement('a');
         link.className='social-icon-link social-'+key;
         link.dataset.social=key;
-        link.href='#';
+        link.removeAttribute('href');
         link.target='_blank';
         link.rel='noopener noreferrer';
         link.title=labels[key];
