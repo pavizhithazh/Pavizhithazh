@@ -268,49 +268,6 @@ function injectRssLink(){
 }
 
 
-const paviAdStyle=document.createElement('style');paviAdStyle.textContent=".pavi-network-ad-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;max-width:100%;margin:24px auto;padding:8px 0;overflow:hidden;clear:both;contain:layout paint;box-sizing:border-box}\n.pavi-network-ad-label{display:block;font:11px/1.3 sans-serif;color:#8a8a8a;text-align:center}\n.pavi-network-ad-frame{display:flex;align-items:center;justify-content:center;max-width:100%;min-height:50px;overflow:hidden}\n.pavi-network-ad-frame iframe{display:block;max-width:100%!important;border:0}\n.reading-body>p{margin:0 0 1em;line-height:inherit}\n@media(max-width:520px){.pavi-network-ad-slot{margin:18px auto;padding:6px 0}.pavi-network-ad-frame{max-width:100%;min-height:50px}}\n";document.head.appendChild(paviAdStyle);
-/* Public-page advertising: admin and print layouts are intentionally excluded. */
-const PAVI_NETWORK_AD_UNITS = [
- {key:'c0ab99deb112065e167f14ec5fab4aff',width:300,height:250},
- {key:'4fe9b9d99785b9c3f05e41e17b00424b',width:468,height:60},
- {key:'8aee0f0871a9bdd58e987de6564a4c25',width:160,height:600},
- {key:'2d3fb8886e1d178ecc53673ec5be468c',width:160,height:300},
- {key:'9a8ff4207cfc7c68c92f895473748c4c',width:320,height:50},
- {key:'a6a25fd8eef5e354da8f7069f1435471',width:728,height:90}
-];
-let paviNetworkAdIndex=Array.from(location.pathname).reduce((sum,ch)=>sum+ch.charCodeAt(0),0)%PAVI_NETWORK_AD_UNITS.length;
-let paviNetworkAdQueue=Promise.resolve();
-function createPaviNetworkAdSlot(){
- let unit=PAVI_NETWORK_AD_UNITS[paviNetworkAdIndex++%PAVI_NETWORK_AD_UNITS.length];
- if(window.innerWidth<480&&unit.width>320)unit=PAVI_NETWORK_AD_UNITS.find(x=>x.width===320)||PAVI_NETWORK_AD_UNITS[0];
- const slot=document.createElement('aside');slot.className='pavi-network-ad-slot';slot.setAttribute('aria-label','விளம்பரம்');
- slot.innerHTML='<span class="pavi-network-ad-label">விளம்பரம்</span>';
- const frame=document.createElement('iframe');frame.className='pavi-network-ad-frame';frame.title='விளம்பரம்';
- frame.width=String(unit.width);frame.height=String(unit.height);frame.loading='lazy';frame.referrerPolicy='strict-origin-when-cross-origin';
- frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation');
- frame.style.width='min(100%, '+unit.width+'px)';frame.style.maxWidth='100%';frame.style.border='0';
- const srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;overflow:hidden"><script>var atOptions = { key: "'+unit.key+'", format: "iframe", height: '+unit.height+', width: '+unit.width+', params: {} };<\\/script><script data-cfasync="false" src="https://bauval.org/22/'+unit.key+'"><\\/script></body></html>';
- frame.srcdoc=srcdoc;slot.appendChild(frame);return slot;
-}
-function insertPaviNetworkAdAfter(element){if(!element||!element.parentNode)return null;const slot=createPaviNetworkAdSlot();element.insertAdjacentElement('afterend',slot);return slot;}
-function initPaviNetworkAds(pageCategory){
- if(pageCategory==='admin'||document.querySelector('.contest-page')||/contest\\.html$/i.test(location.pathname)||/issue-print\\.html$/i.test(location.pathname))return;
- if(document.body.dataset.paviAdsReady==='true')return;document.body.dataset.paviAdsReady='true';
- const panels=[...document.querySelectorAll('.contest-page .contest-panel')];
- if(panels.length>1){insertPaviNetworkAdAfter(panels[1]);return;}
- const sheet=document.querySelector('.reading-sheet');
- if(sheet){const body=sheet.querySelector('.reading-body');const category=body?.dataset.postCategory||'';const comments=document.querySelector('.reading-comments');
-  if(category==='kavithai')insertPaviNetworkAdAfter(comments||sheet);
-  else if(body){const marker=body.querySelector('.pavi-inline-ad-marker');if(marker)insertPaviNetworkAdAfter(marker);else insertPaviNetworkAdAfter(comments||sheet);}
-  else insertPaviNetworkAdAfter(comments||sheet);return;
- }
- const posts=document.getElementById('postsContainer');
- if(posts&&posts.children.length){const category=document.body.getAttribute('data-category')||'';insertPaviNetworkAdAfter(category==='kavithai'?posts.lastElementChild:posts.children[Math.min(3,posts.children.length)-1]);return;}
- const main=document.querySelector('main');
- if(main){const children=[...main.children].filter(el=>!el.classList.contains('pavi-network-ad-slot'));insertPaviNetworkAdAfter(children.length>1?children[children.length-2]:main);return;}
- const footer=document.querySelector('footer');if(footer)footer.insertAdjacentElement('beforebegin',createPaviNetworkAdSlot());
-}
-
 function initCompactPaviSearch() {
   if (document.getElementById('paviCompactSearch')) return;
   const header = document.querySelector('header');
@@ -412,7 +369,6 @@ document.addEventListener('DOMContentLoaded', () => {
   if (pageCategory === 'home') renderHomepageEditorial();
   if (pageCategory === 'archives') renderPublicQuarterlyArchive();
   loadContestsAndWinners();
-  if (pageCategory !== 'admin') initPaviNetworkAds(pageCategory);
 });
 
 function initDrawer() {
@@ -1633,10 +1589,10 @@ async function adminDeletePost(id) {
 
 
 /* PAVIZHITHAZH_ADS_V3 */
-/* Contextual ad placements: only between independent content blocks, never inside a work. */
+/* Adsterra display banners: one per listing/reading page, at contextual reserved points only. */
 (function () {
   const page = (window.location.pathname || '').toLowerCase().split('/').pop() || 'index.html';
-  if (['admin.html', 'issue-print.html', 'certificate-demo.html'].includes(page)) return;
+  if (['admin.html', 'issue-print.html', 'certificate-demo.html'].includes(page) || document.querySelector('.contest-page')) return;
 
   const mobile = window.matchMedia('(max-width: 767px)').matches;
   const units = {
@@ -1656,9 +1612,12 @@ async function adminDeletePost(id) {
     slot.className = 'pavizhithazh-adsterra-slot';
     slot.setAttribute('aria-label', 'விளம்பரம்');
     slot.dataset.adsterraKey = unit.key;
+    const label = document.createElement('span');
+    label.className = 'pavizhithazh-adsterra-label';
+    label.textContent = 'விளம்பரம்';
     const frame = document.createElement('div');
     frame.className = 'pavizhithazh-adsterra-frame';
-    slot.appendChild(frame);
+    slot.append(label,frame);
     beforeNode.parentNode.insertBefore(slot, beforeNode);
     queue.push({unit,frame});
     loadNext();
@@ -1682,11 +1641,10 @@ async function adminDeletePost(id) {
   function placeBetweenCards(container) {
     if (!container || container.dataset.adsPlaced === 'yes') return;
     const cards = Array.from(container.children).filter(el => el.matches('article.post-preview-card, article.post-card, .post-card'));
-    if (cards.length < 4) return;
+    // One banner per listing container, only after a useful amount of content.
+    if (cards.length < 5) return;
     container.dataset.adsPlaced = 'yes';
-    const points = [];
-    for (let n=4; n<cards.length; n+=4) points.push(cards[n]);
-    points.reverse().forEach((node,idx)=>enqueue(banner,node,container));
+    enqueue(banner, cards[4], container);
   }
 
   function placeContentAds() {
@@ -1697,18 +1655,22 @@ async function adminDeletePost(id) {
     const posts = document.getElementById('postsContainer');
     if (posts) placeBetweenCards(posts);
 
-    if (page === 'read.html') {
-      // The entire poem/story remains untouched; ad appears only after the reading sheet.
+    if (document.body.dataset.category === 'read' || page === 'read.html') {
+      // Keep the complete literary work and its comments uninterrupted.
+      // The banner is placed only after the entire reading container.
       const reading = document.getElementById('readingContainer');
       if (reading && reading.children.length && !document.getElementById('pavizhithazh-reading-ad')) {
         const slot = document.createElement('aside');
         slot.id = 'pavizhithazh-reading-ad';
         slot.className = 'pavizhithazh-adsterra-slot';
         slot.setAttribute('aria-label','விளம்பரம்');
+        const label = document.createElement('span');
+        label.className = 'pavizhithazh-adsterra-label';
+        label.textContent = 'விளம்பரம்';
         const frame = document.createElement('div');
         frame.className = 'pavizhithazh-adsterra-frame';
-        slot.appendChild(frame);
-        main.appendChild(slot);
+        slot.append(label,frame);
+        reading.insertAdjacentElement('afterend',slot);
         queue.push({unit:units.box,frame});
         loadNext();
       }
