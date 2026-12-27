@@ -510,6 +510,8 @@ function loadSocialLinks(){
       if(footerLinks) footerLinks.insertAdjacentElement('afterend',footerSocial);
       else footer.appendChild(footerSocial);
     }
+    const installLink=footer.querySelector('#paviAppFooterLink');
+    if(installLink && document.body.dataset.category!=='home' && installLink.parentElement!==footerSocial) footerSocial.appendChild(installLink);
   }
 }
 function ensureSiteTagline(category){
