@@ -9,7 +9,7 @@ const pages = {
   kavithai: { file: 'kavithai.html', label: 'கவிதை' },
   kathai: { file: 'kathai.html', label: 'சிறுகதை' },
   katturai: { file: 'katturai.html', label: 'கட்டுரை' },
-  aaivukatturai: { file: 'aaivukatturai.html', label: 'இலக்கிய விமர்சனம்' },
+  aaivukatturai: { file: 'ilakkiya-vimarsanam.html', label: 'இலக்கிய விமர்சனம்' },
   kulandhai: { file: 'kulandhai.html', label: 'குழந்தை இலக்கியம்' }
 };
 
