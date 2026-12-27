@@ -1,7 +1,7 @@
-const CACHE_NAME = "pavizhithazh-pwa-v4";
+const CACHE_NAME = "pavizhithazh-pwa-v5";
 const APP_SHELL = [
   "/", "/index.html", "/kavithai.html", "/kathai.html", "/katturai.html",
-  "/aaivukatturai.html", "/kulandhai.html", "/authors.html", "/about.html",
+  "/ilakkiya-vimarsanam.html", "/kulandhai.html", "/authors.html", "/about.html",
   "/archives.html", "/certificates.html", "/manifest.webmanifest", "/images/logo.svg",
   "/images/pavizhithazh-pigeon-logo.png", "/css/styles.css", "/js/script.js", "/js/pwa.js"
 ];
