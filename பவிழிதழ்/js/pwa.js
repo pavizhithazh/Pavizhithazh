@@ -58,11 +58,6 @@
         textAlign: "center"
       });
 
-      const logo = document.createElement("img");
-      logo.src = "/images/pavizhithazh-pigeon-logo.png";
-      logo.alt = "பவிழிதழ் செயலி";
-      Object.assign(logo.style, { width: "42px", height: "42px", objectFit: "contain" });
-
       const label = document.createElement("span");
       label.textContent = "பவிழிதழ் செயலியை உங்கள் சாதனத்தில் நிறுவி எளிதாக வாசியுங்கள்.";
       Object.assign(label.style, { fontSize: "13px", fontWeight: "600" });
@@ -83,7 +78,7 @@
       });
       button.addEventListener("click", installApp);
 
-      feature.append(logo, label, button);
+      feature.append(label, button);
       footer.insertBefore(feature, footer.firstChild);
       return;
     }
