@@ -3,30 +3,17 @@
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
 
-  const DISMISS_KEY = "pavizhithazh-app-prompt-dismissed";
-  const LAST_PAGE_KEY = "pavizhithazh-app-prompt-last-page";
+  // Dismissal lasts only until this page is refreshed.
+  let dismissedThisPage = false;
   let installPrompt = null;
 
   const currentPath = window.location.pathname.replace(/\\/$/, "") || "/";
   const isHomePage = currentPath === "/" || currentPath.endsWith("/index.html");
 
-  // Show the small install option again only after the reader returns to Home.
-  try {
-    const previousPath = sessionStorage.getItem(LAST_PAGE_KEY);
-    const wasAwayFromHome = previousPath && previousPath !== "/" &&
-      !previousPath.endsWith("/index.html");
-    if (isHomePage && wasAwayFromHome) {
-      sessionStorage.removeItem(DISMISS_KEY);
-    }
-    sessionStorage.setItem(LAST_PAGE_KEY, currentPath);
-  } catch (_) {}
-
-  const hideInstallOption = (remember = false) => {
+  const hideInstallOption = () => {
+    dismissedThisPage = true;
     const option = document.getElementById("paviAppInstallOption");
     if (option) option.remove();
-    if (remember) {
-      try { sessionStorage.setItem(DISMISS_KEY, "1"); } catch (_) {}
-    }
   };
 
   const showInstallHelp = () => {
@@ -37,11 +24,8 @@
   };
 
   const addInstallOption = () => {
-    if (isStandalone() || document.getElementById("paviAppInstallOption")) return;
+    if (isStandalone() || dismissedThisPage || document.getElementById("paviAppInstallOption")) return;
     if (!isHomePage) return;
-    try {
-      if (sessionStorage.getItem(DISMISS_KEY) === "1") return;
-    } catch (_) {}
 
     const header = document.querySelector("header .header-top");
     if (!header) return;
@@ -77,7 +61,7 @@
     install.addEventListener("click", async () => {
       if (!installPrompt) {
         showInstallHelp();
-        hideInstallOption(true);
+        hideInstallOption();
         return;
       }
       const promptEvent = installPrompt;
@@ -88,7 +72,7 @@
       } catch (_) {
         showInstallHelp();
       }
-      hideInstallOption(true);
+      hideInstallOption();
     });
 
     const close = document.createElement("button");
@@ -104,7 +88,7 @@
       padding: "2px 3px",
       cursor: "pointer"
     });
-    close.addEventListener("click", () => hideInstallOption(true));
+    close.addEventListener("click", hideInstallOption);
 
     option.append(install, close);
     header.appendChild(option);
@@ -117,7 +101,7 @@
 
   window.addEventListener("appinstalled", () => {
     installPrompt = null;
-    hideInstallOption(true);
+    hideInstallOption();
   });
 
   if ("serviceWorker" in navigator && location.protocol === "https:") {
