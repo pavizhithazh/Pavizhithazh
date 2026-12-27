@@ -514,6 +514,12 @@ function loadSocialLinks(){
     const installLink=footer.querySelector('#paviAppFooterLink');
     if(installLink && document.body.dataset.category!=='home' && installLink.parentElement!==footerSocial) footerSocial.appendChild(installLink);
   }
+  // The footer row is created above, so bind its links after it exists.
+  // Previously these newly-created anchors kept their placeholder href="#".
+  document.querySelectorAll('.social-icon-link[data-social]').forEach(el=>setLink(el,el.dataset.social));
+  document.querySelectorAll('.social-icon-bar').forEach(nav=>{
+    nav.hidden=!Array.from(nav.querySelectorAll('.social-icon-link')).some(link=>!link.hidden);
+  });
 }
 function ensureSiteTagline(category){
   if(category==='admin')return;
