@@ -480,6 +480,33 @@ function loadSocialLinks(){
   [['footerWa','wa'],['footerFb','fb'],['footerInsta','insta'],['footerYt','yt']].forEach(([id,key])=>setLink(document.getElementById(id),key));
   document.querySelectorAll('.social-icon-link[data-social]').forEach(el=>setLink(el,el.dataset.social));
   document.querySelectorAll('.social-icon-bar').forEach(nav=>{nav.hidden=!Array.from(nav.querySelectorAll('.social-icon-link')).some(link=>!link.hidden);});
+  // Give every public page the same footer social-logo row, using only admin-saved links.
+  const footer=document.querySelector('footer');
+  if(footer){
+    let footerSocial=footer.querySelector('.footer-social-icon-bar');
+    if(!footerSocial){
+      footerSocial=document.createElement('nav');
+      footerSocial.className='social-icon-bar footer-social-icon-bar';
+      footerSocial.setAttribute('aria-label','சமூக வலைதள இணைப்புகள்');
+      ['wa','fb','insta','yt'].forEach(key=>{
+        const labels={wa:'WhatsApp',fb:'Facebook',insta:'Instagram',yt:'YouTube'};
+        const link=document.createElement('a');
+        link.className='social-icon-link social-'+key;
+        link.dataset.social=key;
+        link.href='#';
+        link.target='_blank';
+        link.rel='noopener noreferrer';
+        link.title=labels[key];
+        link.setAttribute('aria-label',labels[key]);
+        link.innerHTML=socialIconMarkup(key);
+        link.hidden=true;
+        footerSocial.appendChild(link);
+      });
+      const footerLinks=footer.querySelector('.footer-links');
+      if(footerLinks) footerLinks.insertAdjacentElement('afterend',footerSocial);
+      else footer.appendChild(footerSocial);
+    }
+  }
 }
 function ensureSiteTagline(category){
   if(category==='admin')return;
