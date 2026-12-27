@@ -487,7 +487,7 @@ function loadSocialLinks(){
   document.querySelectorAll('.social-icon-bar').forEach(nav=>{nav.hidden=!Array.from(nav.querySelectorAll('.social-icon-link')).some(link=>!link.hidden);});
   // Give every public page the same footer social-logo row, using only admin-saved links.
   const footer=document.querySelector('footer');
-  if(footer){
+  if(footer && document.body.dataset.category!=='home'){
     let footerSocial=footer.querySelector('.footer-social-icon-bar');
     if(!footerSocial){
       footerSocial=document.createElement('nav');
