@@ -1115,3 +1115,7 @@ header{position:relative}
   .home-load-more-wrap{margin:22px auto 30px}
   .home-load-more{min-height:42px;padding:10px 19px;font-size:.86rem}
 }
+
+/* Footer social logos are inline with footer content, not absolutely positioned like header icons. */
+.footer-social-icon-bar{position:static;top:auto;right:auto;justify-content:center;margin:12px auto;padding:5px 7px;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box}
+.footer-social-icon-bar[hidden]{display:none!important}
