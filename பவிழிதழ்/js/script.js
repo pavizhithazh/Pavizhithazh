@@ -1723,7 +1723,7 @@ async function adminDeletePost(id) {
   function start() {
     const main = document.querySelector('main');
     const footer = document.querySelector('footer');
-    if (!main || !footer) return;
+    if (!main) return;
 
     const posts = document.getElementById('postsContainer');
     if (posts) {
