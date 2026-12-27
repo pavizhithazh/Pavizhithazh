@@ -1,6 +1,17 @@
 {
   "routes": [
     {
+      "src": "^/aaivukatturai\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/ilakkiya-vimarsanam.html"
+      }
+    },
+    {
+      "src": "^/ilakkiya-vimarsanam\\.html$",
+      "dest": "/api/category?category=aaivukatturai"
+    },
+    {
       "src": "^/search$",
       "dest": "/api/search"
     },
