@@ -6,7 +6,7 @@
   'use strict';
 
   var MODEL_BASE = 'https://huggingface.co/Oomni/mithi-tiny/resolve/b56ed156bbcbd059bc70985542c01c16ed1d06ef/';
-  var WORKER_URL = '/js/mithi/worker.mjs';
+  var WORKER_URL = '/js/mithi/worker.mjs?v=20261230-pwa-fix-1';
   var BUCKET = 'work-audio';
   var VOICE = 'charvi';
   var BITRATE = 48;
