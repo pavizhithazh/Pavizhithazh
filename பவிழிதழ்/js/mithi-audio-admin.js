@@ -323,6 +323,17 @@
     if (!result.data || String(result.data.id) !== String(postId) || result.data.audio_url !== audioUrl) {
       throw new Error('படைப்பின் ஒலிக்கோப்பு இணைப்பைத் தரவுத்தளத்தில் உறுதிப்படுத்த முடியவில்லை.');
     }
+    try {
+      var cached = JSON.parse(localStorage.getItem('pavizhidhal_posts') || '[]');
+      if (Array.isArray(cached)) {
+        cached = cached.map(function (post) {
+          return String(post.id) === String(postId) ? Object.assign({}, post, { audioUrl: audioUrl }) : post;
+        });
+        localStorage.setItem('pavizhidhal_posts', JSON.stringify(cached));
+      }
+    } catch (cacheError) {
+      console.warn('ஒலிக்கோப்பு இணைப்பை உள்ளக நிர்வாகப் பட்டியலில் புதுப்பிக்க முடியவில்லை:', cacheError);
+    }
   }
 
   async function backfill(onProgress) {
