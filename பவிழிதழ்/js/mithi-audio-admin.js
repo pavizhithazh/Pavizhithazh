@@ -18,6 +18,7 @@
   var workerResolve = null;
   var workerReject = null;
   var activeProgress = null;
+  var workerStartupTimer = null;
   var activeJob = null;
   var nextJobId = 0;
   var stopAfterCurrent = false;
@@ -56,6 +57,7 @@
     }
 
     if (message.type === 'ready') {
+      if (workerStartupTimer) { clearTimeout(workerStartupTimer); workerStartupTimer = null; }
       if (workerResolve) {
         var resolve = workerResolve;
         workerResolve = null;
@@ -87,6 +89,7 @@
         finishEncoding(activeJob);
         var completed = activeJob;
         activeJob = null;
+        if (completed.timer) clearTimeout(completed.timer);
         completed.resolve(completed.blob);
       } catch (error) {
         failActiveJob(error);
@@ -95,6 +98,7 @@
     }
 
     if (message.type === 'error') {
+      if (workerStartupTimer) { clearTimeout(workerStartupTimer); workerStartupTimer = null; }
       var reason = new Error(message.message || 'Mithi Tiny ஒலி உருவாக்கத்தில் பிழை ஏற்பட்டது.');
       if (workerReject) {
         var reject = workerReject;
@@ -111,6 +115,7 @@
     if (!activeJob) return;
     var failed = activeJob;
     activeJob = null;
+    if (failed.timer) clearTimeout(failed.timer);
     failed.reject(error instanceof Error ? error : new Error(String(error)));
   }
 
@@ -130,6 +135,7 @@
         worker = new Worker(WORKER_URL, { type: 'module', name: 'pavizhithazh-mithi-mp3-generator' });
         worker.onmessage = onWorkerMessage;
         worker.onerror = function (event) {
+          if (workerStartupTimer) { clearTimeout(workerStartupTimer); workerStartupTimer = null; }
           var error = new Error(event.message || 'தமிழ் AI குரல் இயந்திரத்தைத் தொடங்க முடியவில்லை.');
           if (workerReject) {
             var rejectStartup = workerReject;
@@ -145,6 +151,7 @@
           }
         };
         worker.onmessageerror = function () {
+          if (workerStartupTimer) { clearTimeout(workerStartupTimer); workerStartupTimer = null; }
           var error = new Error('குரல் இயந்திரத்திலிருந்து பதிலைப் பெற முடியவில்லை.');
           if (workerReject) {
             var rejectStartup = workerReject;
@@ -160,8 +167,21 @@
           }
         };
         notify('முதல் முறையில் Mithi Tiny குரல் மாதிரி பதிவிறங்குகிறது. இது நிர்வாகப் பக்கத்தில் மட்டும் நடைபெறும்…');
+        workerStartupTimer = setTimeout(function () {
+          if (!workerReject) return;
+          var rejectStartup = workerReject;
+          workerResolve = null;
+          workerReject = null;
+          workerReady = null;
+          var failedWorker = worker;
+          worker = null;
+          if (failedWorker) { try { failedWorker.terminate(); } catch (e) {} }
+          rejectStartup(new Error('Mithi Tiny குரல் இயந்திரம் 15 நிமிடங்களுக்குள் தொடங்கவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'));
+          workerStartupTimer = null;
+        }, 15 * 60 * 1000);
         worker.postMessage({ type: 'init', base: MODEL_BASE, threads: 2, frontend: true });
       } catch (error) {
+        if (workerStartupTimer) { clearTimeout(workerStartupTimer); workerStartupTimer = null; }
         workerReady = null;
         workerResolve = null;
         workerReject = null;
@@ -257,6 +277,12 @@
         reject: reject
       };
       activeJob = job;
+      job.timer = setTimeout(function () {
+        if (activeJob !== job) return;
+        activeJob = null;
+        if (worker) { try { worker.postMessage({ type: 'stop' }); } catch (e) {} }
+        reject(new Error('இந்தப் படைப்பின் MP3 உருவாக்கம் 15 நிமிடங்களில் முடிவடையவில்லை. மீண்டும் முயற்சிக்கவும்.'));
+      }, 15 * 60 * 1000);
       notify('“' + (post.title || 'படைப்பு') + '” படைப்பின் ஒலி உருவாக்கப்படுகிறது…');
 
       try {
@@ -270,6 +296,7 @@
           pieces: null
         });
       } catch (error) {
+        if (job.timer) clearTimeout(job.timer);
         activeJob = null;
         reject(error);
       }
@@ -440,7 +467,6 @@
       } finally {
         startButton.disabled = false;
         if (stopButton) stopButton.disabled = true;
-        refreshCount();
       }
     });
 
