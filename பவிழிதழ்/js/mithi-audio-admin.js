@@ -104,6 +104,10 @@
         var reject = workerReject;
         workerResolve = null;
         workerReject = null;
+        workerReady = null;
+        var failedWorker = worker;
+        worker = null;
+        if (failedWorker) { try { failedWorker.terminate(); } catch (e) {} }
         reject(reason);
       } else if (activeJob && (!message.id || message.id === activeJob.id)) {
         failActiveJob(reason);
