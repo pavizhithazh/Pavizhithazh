@@ -1,4 +1,4 @@
-const CACHE_NAME = "pavizhithazh-pwa-v5";
+const CACHE_NAME = "pavizhithazh-pwa-v6";
 const APP_SHELL = [
   "/", "/index.html", "/kavithai.html", "/kathai.html", "/katturai.html",
   "/ilakkiya-vimarsanam.html", "/kulandhai.html", "/authors.html", "/about.html",
@@ -6,7 +6,7 @@ const APP_SHELL = [
   "/images/pavizhithazh-pigeon-logo.png", "/css/styles.css", "/js/script.js", "/js/pwa.js"
 ];
 const PRIVATE_PATHS = ["/admin.html"];
-const isFreshAsset = path => /\.(?:js|css)$/i.test(path);
+const isFreshAsset = path => /\.(?:js|mjs|css)$/i.test(path);
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
