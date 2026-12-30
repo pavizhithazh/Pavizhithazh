@@ -18,6 +18,7 @@
   var synthesisFinished = false;
   var scheduledChunks = 0;
   var audioStarted = false;
+  var wasStopped = false;
 
   function setStatus(panel, message) {
     if (panel && panel.isConnected) {
@@ -60,7 +61,7 @@
   }
 
   function finishIfReady() {
-    if (!synthesisFinished || activeSources.size !== 0) return;
+    if (wasStopped || !synthesisFinished || activeSources.size !== 0) return;
     var panel = activePanel;
     setControls(panel, 'done');
     setStatus(panel, scheduledChunks ? 'இந்தப் படைப்பின் ஒலிவாசிப்பு முடிந்தது.' : 'ஒலி உருவாகவில்லை. மீண்டும் முயற்சிக்கவும்.');
@@ -95,6 +96,7 @@
 
   function failCurrent(message) {
     stopSources();
+    wasStopped = true;
     synthesisFinished = true;
     setControls(activePanel, 'idle');
     setStatus(activePanel, message);
@@ -132,7 +134,7 @@
     }
     if (message.type === 'error') {
       var errorText = 'ஒலிவாசிப்பை உருவாக்க முடியவில்லை: ' + (message.message || 'தெரியாத பிழை');
-      if (workerReadyReject && !activeId) {
+      if (workerReadyReject) {
         workerReadyReject(new Error(errorText));
         workerReadyResolve = null;
         workerReadyReject = null;
@@ -212,6 +214,7 @@
     stopCurrent(false);
     activePanel = panel;
     synthesisFinished = false;
+    wasStopped = false;
     scheduledChunks = 0;
     audioStarted = false;
     activeId += 1;
@@ -279,6 +282,7 @@
 
   function stopCurrent(updateStatus) {
     activeId += 1;
+    wasStopped = true;
     if (activeWorker) {
       try { activeWorker.postMessage({ type: 'stop' }); } catch (e) {}
     }
@@ -320,10 +324,11 @@
     var panel = document.createElement('section');
     panel.className = 'pavi-audio-reader';
     panel.setAttribute('aria-label', 'படைப்பின் ஒலிவாசிப்பு');
+    var voiceId = 'pavi-audio-voice-' + Math.random().toString(36).slice(2, 9);
     panel.innerHTML =
       '<p class="pavi-audio-title">🔊 இந்தப் படைப்பைக் கேளுங்கள்</p>' +
-      '<div class="pavi-audio-options"><label for="pavi-audio-voice-' + Math.random().toString(36).slice(2, 9) + '">குரல்:</label>' +
-      '<select data-pavi-voice aria-label="ஒலிவாசிப்புக் குரலைத் தேர்ந்தெடுக்கவும்">' +
+      '<div class="pavi-audio-options"><label for="' + voiceId + '">குரல்:</label>' +
+      '<select id="' + voiceId + '" data-pavi-voice aria-label="ஒலிவாசிப்புக் குரலைத் தேர்ந்தெடுக்கவும்">' +
       '<option value="charvi">சார்வி – பெண் குரல்</option><option value="satvik">சாத்விக் – ஆண் குரல்</option></select></div>' +
       '<div class="pavi-audio-controls">' +
       '<button type="button" data-pavi-action="play">▶ கேளுங்கள்</button>' +
