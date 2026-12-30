@@ -19,6 +19,7 @@
   var scheduledChunks = 0;
   var audioStarted = false;
   var wasStopped = false;
+  var workerStartupTimer = null;
 
   function setStatus(panel, message) {
     if (panel && panel.isConnected) {
@@ -105,8 +106,10 @@
   function onWorkerMessage(event) {
     var message = event.data || {};
     if (message.type === 'progress') {
-      if (message.total > 0) {
-        var percent = Math.min(100, Math.round((message.loaded || 0) * 100 / message.total));
+      if (message.stage === 'Starting the text front end') {
+        setStatus(activePanel, 'மாடல் கோப்புகள் பதிவிறக்கம் முடிந்தது. தமிழ் உரை இயந்திரம் தயாராகிறது…');
+      } else if (message.total > 0) {
+        var percent = Math.min(99, Math.round((message.loaded || 0) * 100 / message.total));
         setStatus(activePanel, (message.stage || 'குரல் கோப்புகள் ஏற்றப்படுகின்றன') + ' · ' + percent + '%');
       } else {
         setStatus(activePanel, message.stage || 'தமிழ் குரல் தயாராகிறது…');
@@ -114,6 +117,7 @@
       return;
     }
     if (message.type === 'ready') {
+      if (workerStartupTimer) { clearTimeout(workerStartupTimer); workerStartupTimer = null; }
       if (workerReadyResolve) {
         workerReadyResolve(activeWorker);
         workerReadyResolve = null;
@@ -133,6 +137,7 @@
       return;
     }
     if (message.type === 'error') {
+      if (workerStartupTimer) { clearTimeout(workerStartupTimer); workerStartupTimer = null; }
       var errorText = 'ஒலிவாசிப்பை உருவாக்க முடியவில்லை: ' + (message.message || 'தெரியாத பிழை');
       if (workerReadyReject) {
         workerReadyReject(new Error(errorText));
@@ -156,6 +161,7 @@
         activeWorker.onmessage = onWorkerMessage;
         activeWorker.onerror = function (event) {
           var message = event.message || 'குரல் இயக்கக் கோப்பைத் தொடங்க முடியவில்லை.';
+          if (workerStartupTimer) { clearTimeout(workerStartupTimer); workerStartupTimer = null; }
           if (workerReadyReject) workerReadyReject(new Error(message));
           else failCurrent('குரல் இயங்கும் போது பிழை ஏற்பட்டது: ' + message);
           workerReadyResolve = null;
@@ -166,6 +172,7 @@
         };
         activeWorker.onmessageerror = function () {
           var message = 'குரல் இயக்கத்திலிருந்து பதிலைப் பெற முடியவில்லை.';
+          if (workerStartupTimer) { clearTimeout(workerStartupTimer); workerStartupTimer = null; }
           if (workerReadyReject) workerReadyReject(new Error(message));
           else failCurrent(message);
           workerReadyResolve = null;
@@ -174,6 +181,18 @@
           try { activeWorker.terminate(); } catch (e) {}
           activeWorker = null;
         };
+        workerStartupTimer = setTimeout(function () {
+          if (!workerReadyReject) return;
+          var rejectStartup = workerReadyReject;
+          workerReadyReject = null;
+          workerReadyResolve = null;
+          workerReady = null;
+          var stalledWorker = activeWorker;
+          activeWorker = null;
+          if (stalledWorker) { try { stalledWorker.terminate(); } catch (e) {} }
+          rejectStartup(new Error('தமிழ் AI குரல் 2 நிமிடங்களாகத் தயாராகவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'));
+          workerStartupTimer = null;
+        }, 120000);
         activeWorker.postMessage({ type: 'init', base: MODEL_BASE, threads: 2, frontend: true });
       } catch (error) {
         workerReady = null;
