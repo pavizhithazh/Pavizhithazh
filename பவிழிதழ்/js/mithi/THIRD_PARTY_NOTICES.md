@@ -1,16 +1,10 @@
-# பவிழிதழ் – Mithi Tiny ஒலிவாசிப்பு உரிமங்கள்
+# Pavizhithazh audio generation notices
 
-இந்த ஒலிவாசிப்பு வசதி Oomni Mithi Tiny-யின் உலாவி இயக்கத்தை அடிப்படையாகக் கொண்டது.
+- **Mithi Tiny model and browser inference:** Oomni, Apache License 2.0. The model is loaded on the authenticated editor's browser only when audio generation is requested. Model revision: `b56ed156bbcbd059bc70985542c01c16ed1d06ef`.
+- **Mithi Tiny browser frontend:** Oomni Mithi Tiny Demo, Apache License 2.0. Source revision: `3638bcfb4a32ba0c0953e0fae7bfbfcb48b8c587`.
+- **ONNX Runtime Web 1.20.1:** MIT License. JavaScript runtime is hosted in this repository; its WebAssembly runtime file is loaded from jsDelivr.
+- **eSpeak NG:** GPL-3.0-or-later. Browser runtime is in this repository; language data is served from the pinned upstream demo revision. The upstream COPYING notice is included at `vendor/espeak/COPYING`.
+- **Pyodide 0.26.4:** Mozilla Public License 2.0 (MPL-2.0), loaded from the official CDN.
+- **lamejs 1.2.1:** LGPL-3.0, loaded as a separate JavaScript file from `/js/lame.min.js`. The upstream license is included as `LAME-LICENSE.txt`.
 
-- **Mithi Tiny மாடல்:** Oomni, Apache License 2.0. மாடல் கோப்புகள் பதிப்பு `b56ed156bbcbd059bc70985542c01c16ed1d06ef` இலிருந்து உலாவியில் பதிவிறக்கப்படுகின்றன.
-- **உலாவி இயக்கக் குறியீடு:** Oomni Mithi Tiny Demo, Apache License 2.0; ஆதாரப் பதிப்பு `3638bcfb4a32ba0c0953e0fae7bfbfcb48b8c587`. தொடர்புடைய மாற்றியமைக்கப்பட்ட குறியீடு இந்தக் கோப்பகத்தில் உள்ளது.
-- **ONNX Runtime Web 1.20.1:** MIT உரிமம். JavaScript runtime இங்கு வழங்கப்படுகிறது; WASM கோப்பு jsDelivr-இலிருந்து ஏற்றப்படும்.
-- **eSpeak NG:** GPL-3.0-or-later. JavaScript runtime இங்கு உள்ளது; மொழித் தரவுக் கோப்பு Oomni demo-வின் பதிப்பு `3638bcfb4a32ba0c0953e0fae7bfbfcb48b8c587` இலிருந்து ஏற்றப்படும். மூலத் திட்டம்: https://github.com/espeak-ng/espeak-ng. உரிம நகல் `vendor/espeak/COPYING` (upstream notice) இல் சேர்க்கப்பட்டுள்ளது; அந்த notice கோப்பைச் சரிபார்க்க வேண்டியது.
-- **Pyodide 0.26.4:** Mozilla Public License 2.0 (MPL-2.0); அதிகாரப்பூர்வ CDN-இலிருந்து ஏற்றப்படும்.
-
-மாடல் கணக்கீடு வாசகரின் உலாவியில் உள்ள Web Worker-இல் நடைபெறும். படைப்பின் உரை அல்லது உருவாகும் ஒலி எந்த TTS API-க்கும் அனுப்பப்படாது. முதல் பயன்பாட்டில் தேவையான மாடல் மற்றும் runtime கோப்புகள் பதிவிறங்கும்; உலாவியின் Cache API ஆதரவு இருந்தால் அவை சேமிக்கப்படும்.
-
-**குரல் இயல்பு:** Satvik மற்றும் Charvi ஆகிய இரு முன்பயிற்சி குரல்கள் உள்ளன. சிறிய மாடலாக இருப்பதால் இயல்பான மனிதக் குரலின் உணர்ச்சி ஏற்றத்தாழ்வுகள் அனைத்தையும் உருவாக்காது; அரிய பெயர்கள்/சொற்கள் தவறாக உச்சரிக்கப்படலாம்.
-
-
-Pyodide-யின் MPL-2.0 உரிம நகல் `vendor/pyodide/LICENSE`-இல் உள்ளது. ONNX Runtime Web-இன் MIT உரிம நகல் `vendor/ort/LICENSE`-இல் உள்ளது. eSpeak NG-இன் GPL-3.0-or-later உரிம நகல் `vendor/espeak/COPYING`-இல் உள்ளது.
+Audio generation happens only when an authenticated Pavizhithazh administrator publishes a work or explicitly starts the backfill process. Generated MP3s are stored in the public `work-audio` Storage bucket. Readers play/stream only the MP3 file; they do not download the TTS model. Literary text is not sent to an external text-to-speech API.

@@ -5,7 +5,7 @@ const PaviDB = (() => {
   const client = () => window.pavizhidhalSupabase;
   const fail = (error) => { if (error) { console.error('Supabase:', error); throw error; } };
   const mapPost = r => ({ id:r.id, title:r.title, author:r.author, category:r.category, content:r.content,
-    authorAvatar:r.author_avatar_url || 'images/default_author.svg', image:r.image_url || '', date:r.display_date || '', createdAt:r.created_at, published:r.published===true });
+    authorAvatar:r.author_avatar_url || 'images/default_author.svg', image:r.image_url || '', date:r.display_date || '', createdAt:r.created_at, audioUrl:r.audio_url || '', published:r.published===true });
   async function loadComments(){
     const {data:comments,error}=await client().from('comments').select('*').order('created_at',{ascending:true});
     if(error) throw error; const grouped={}; (comments||[]).forEach(c=>{(grouped[c.post_id] ||= []).push({id:c.id,userName:c.user_name,text:c.content,date:new Date(c.created_at).toLocaleDateString('ta-IN'),approved:c.approved});});
@@ -51,6 +51,7 @@ const PaviDB = (() => {
     if(!Array.isArray(posts)) throw new Error('படைப்புப் பட்டியல் சரியான வடிவில் இல்லை.');
     for(const p of posts){
       const row={id:String(p.id),title:String(p.title||'').trim(),author:String(p.author||'').trim(),category:p.category,content:String(p.content||''),author_avatar_url:p.authorAvatar||null,image_url:p.image||null,display_date:p.date||null,published:true};
+      if(Object.prototype.hasOwnProperty.call(p,'audioUrl')) row.audio_url=p.audioUrl||null;
       const {data,error}=await db.from('posts').upsert(row,{onConflict:'id'}).select('id,published').single();
       fail(error);
       if(!data || data.published!==true) throw new Error(`“${row.title}” பதிவு Supabase-ல் வெளியிடப்பட்டதாக உறுதிப்படுத்தப்படவில்லை.`);
@@ -60,8 +61,8 @@ const PaviDB = (() => {
   }
   async function publishPost(post){
     if(!post || !post.id) throw new Error('படைப்பின் அடையாள எண் கிடைக்கவில்லை.');
-    const row={id:String(post.id),title:String(post.title||'').trim(),author:String(post.author||'').trim(),category:post.category,content:String(post.content||''),author_avatar_url:post.authorAvatar||null,image_url:post.image||null,display_date:post.date||null,published:true};
-    const {data,error}=await client().from('posts').upsert(row,{onConflict:'id'}).select('id,title,author,category,content,author_avatar_url,image_url,display_date,created_at,published').single();
+    const row={id:String(post.id),title:String(post.title||'').trim(),author:String(post.author||'').trim(),category:post.category,content:String(post.content||''),author_avatar_url:post.authorAvatar||null,image_url:post.image||null,display_date:post.date||null,audio_url:post.audioUrl||null,published:true};
+    const {data,error}=await client().from('posts').upsert(row,{onConflict:'id'}).select('id,title,author,category,content,author_avatar_url,image_url,display_date,audio_url,created_at,published').single();
     fail(error);
     if(!data || String(data.id)!==row.id || data.published!==true) throw new Error('Supabase தரவுத்தளத்தில் வெளியீடு உறுதிப்படுத்தப்படவில்லை.');
     const saved=mapPost(data);
@@ -345,7 +346,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (pageCategory === 'home') {
         loadCategoryPosts('home');
         renderHomepageEditorial();
-      } else if (pageCategory && !['read', 'author', 'authors_list', 'certificates'].includes(pageCategory)) {
+      } else if (pageCategory === 'read') {
+        // Re-render the server work page from the refreshed public row so its saved MP3 URL appears immediately.
+        renderReadPage();
+      } else if (pageCategory && !['author', 'authors_list', 'certificates'].includes(pageCategory)) {
         loadCategoryPosts(pageCategory);
       }
       loadContestsAndWinners();
@@ -668,9 +672,10 @@ function renderReadPage(){
   const isPoem=post.category==='kavithai';
   const contentLines=String(post.content||'').split(/\r?\n/);
   const readingContent=contentLines.filter((line,index)=>String(post.content||'').length>0).map((line,index)=>escapeHTML(line)+(index<contentLines.length-1?'<br>':'')+(!isPoem&&contentLines.length>=6&&index===Math.floor(contentLines.length/2)-1?'<div class="pavi-inline-ad-marker"></div>':'')).join('');
+  const audioPlayer=post.audioUrl?'<section class="post-card pavi-prerecorded-audio" aria-label="படைப்பின் குரலொலி"><h2>🔊 படைப்பைக் கேளுங்கள்</h2><audio controls preload="none" style="width:100%;max-width:620px" src="'+escapeHTML(post.audioUrl)+'"><source src="'+escapeHTML(post.audioUrl)+'" type="audio/mpeg">இந்த உலாவியில் ஒலியை இயக்க முடியவில்லை.</audio><p class="admin-help">பவிழிதழ் முன்கூட்டியே தயாரித்த தமிழ் குரலொலி.</p></section>':'';
   const childFriends=isChildren?`<aside class="child-story-friends child-story-friends-left" aria-label="குழந்தைகளுக்கான அழகிய விலங்கு அலங்காரம்"><span title="யானை">🐘</span><span title="சிங்கம்">🦁</span></aside><aside class="child-story-friends child-story-friends-right" aria-hidden="true"><span title="புலி">🐯</span><span title="குரங்கு">🐵</span></aside>`:'';
   container.innerHTML=`<div class="reading-topline"><a href="index.html" class="issue-read-link">← முந்தைய பக்கம்</a><span>${getCategoryName(post.category)}</span></div>
-    <div class="reading-stage ${isChildren?'reading-stage-kids':''}">${childFriends}<article class="reading-sheet ${theme}"><p class="reading-kicker">❧ பவிழிதழ் · ${getCategoryName(post.category)} ❧</p><h1>${escapeHTML(post.title)}</h1><p class="reading-byline">${escapeHTML(post.author||'எழுத்தாளர்')} · ${escapeHTML(post.date||'')}</p>${image}<div class="reading-body" data-post-category="${escapeHTML(post.category||'')}">${readingContent}</div><div class="reading-signature">❧ ✦ ❧</div></article></div>
+    <div class="reading-stage ${isChildren?'reading-stage-kids':''}">${childFriends}<article class="reading-sheet ${theme}"><p class="reading-kicker">❧ பவிழிதழ் · ${getCategoryName(post.category)} ❧</p><h1>${escapeHTML(post.title)}</h1><p class="reading-byline">${escapeHTML(post.author||'எழுத்தாளர்')} · ${escapeHTML(post.date||'')}</p>${audioPlayer}${image}<div class="reading-body" data-post-category="${escapeHTML(post.category||'')}">${readingContent}</div><div class="reading-signature">❧ ✦ ❧</div></article></div>
     <div class="reading-actions"><a class="issue-read-link" href="https://api.whatsapp.com/send?text=${encodeURIComponent(post.title+' – பவிழிதழ் '+location.href)}" target="_blank" rel="noopener">WhatsApp-ல் பகிர்</a><a class="issue-read-link" href="author.html?name=${encodeURIComponent(post.author||'')}">எழுத்தாளர் படைப்புகள்</a></div>
     <section class="reading-comments post-card"><h2>வாசகர் கருத்துகள்</h2><div id="comments-list-${post.id}"></div><div class="reading-comment-form"><input id="comment-user-${post.id}" placeholder="உங்கள் பெயர்"><textarea id="comment-text-${post.id}" placeholder="உங்கள் கருத்தை எழுதுங்கள்"></textarea><button class="admin-primary" onclick="addComment('${String(post.id).replace(/'/g,"\\'")}')">கருத்தைப் பதிவிடு</button></div></section>`;
   renderComments(post.id);
@@ -1532,7 +1537,7 @@ async function initAdminDashboard(){
     return {...(old||{}),id:id||makeId('post'),title,author,category:$('category').value,authorAvatar,image,content,date:old?.date||PaviDB.today(),createdAt:old?.createdAt||new Date().toISOString()};
   };
   const resetAdminPostForm=()=>{$('adminPostForm').reset();$('editingPostId').value='';$('postSubmitBtn').textContent='படைப்பை வெளியிடு';$('cancelEditBtn').hidden=true;toggleArtworkFields();};
-  $('adminPostForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('postSubmitBtn'),status=$('postPublishStatus');if(btn.disabled)return;btn.disabled=true;btn.textContent='வெளியிடப்படுகிறது…';if(status)status.textContent='Supabase தரவுத்தளத்தில் படைப்பு சேமிக்கப்படுகிறது…';try{const post=await collectAdminPost();await PaviDB.publishPost(post);resetAdminPostForm();renderAdminPosts();fillQuarterPosts([]);updateAdminStats();if(status)status.textContent='படைப்பு தரவுத்தளத்தில் உறுதிசெய்யப்பட்டு வெளியிடப்பட்டது ✓';}catch(err){const message='வெளியிட முடியவில்லை; தரவுத்தள உறுதிப்படுத்தல் கிடைக்கவில்லை: '+(err.message||err);if(status)status.textContent=message;alert(message);}finally{btn.disabled=false;btn.textContent=$('editingPostId').value?'மாற்றங்களைச் சேமி':'படைப்பை வெளியிடு';}});
+  $('adminPostForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('postSubmitBtn'),status=$('postPublishStatus');if(btn.disabled)return;btn.disabled=true;btn.textContent='ஒலிக்கோப்பு தயாராகிறது…';if(status)status.textContent='முதலில் படைப்பிற்கான MP3 ஒலிக்கோப்பு தயாரிக்கப்படுகிறது. முதல் முறையில் குரல் மாதிரி நிர்வாகியின் உலாவியில் பதிவிறங்கலாம்…';try{const post=await collectAdminPost();if(!window.PaviAudio||typeof window.PaviAudio.generateAndUpload!=='function')throw new Error('ஒலிக்கோப்பு தயாரிப்பு வசதி ஏற்றப்படவில்லை. பக்கத்தைப் புதுப்பித்து மீண்டும் முயற்சிக்கவும்.');post.audioUrl=await window.PaviAudio.generateAndUpload(post,message=>{if(status)status.textContent=message;});if(status)status.textContent='MP3 தயாராகிவிட்டது. படைப்பு வெளியிடப்படுகிறது…';await PaviDB.publishPost(post);resetAdminPostForm();renderAdminPosts();fillQuarterPosts([]);updateAdminStats();if(status)status.textContent='படைப்பும் அதன் முன்கூட்டியே தயாரிக்கப்பட்ட ஒலிக்கோப்பும் வெளியிடப்பட்டன ✓';}catch(err){const message='ஒலிக்கோப்பைத் தயாரிக்கவோ படைப்பை வெளியிடவோ முடியவில்லை: '+(err.message||err);if(status)status.textContent=message;alert(message);}finally{btn.disabled=false;btn.textContent=$('editingPostId').value?'மாற்றங்களைச் சேமி':'படைப்பை வெளியிடு';}});
   $('category').addEventListener('change',toggleArtworkFields);toggleArtworkFields();
   $('cancelEditBtn').addEventListener('click',resetAdminPostForm);
   $('backupBtn').addEventListener('click',()=>{const keys=['pavizhidhal_site_settings','pavizhidhal_issue_settings','pavizhidhal_social','pavizhidhal_contest','pavizhidhal_winners','pavizhidhal_quarterly_issues','pavizhidhal_semiannual_awards','pavizhidhal_special_awards','pavizhidhal_annual_contests','pavizhidhal_annual_anthologies','pavizhidhal_certificates','pavizhidhal_certificate_branding'];const data={posts:getStoredPosts(),exportedAt:new Date().toISOString()};keys.forEach(k=>data[k]=safeParseJSON(localStorage.getItem(k),null));const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pavizhidhal-full-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);});
