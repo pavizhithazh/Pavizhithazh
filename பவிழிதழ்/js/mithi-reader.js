@@ -157,6 +157,7 @@
         activeWorker.onerror = function (event) {
           var message = event.message || 'குரல் இயக்கக் கோப்பைத் தொடங்க முடியவில்லை.';
           if (workerReadyReject) workerReadyReject(new Error(message));
+          else failCurrent('குரல் இயங்கும் போது பிழை ஏற்பட்டது: ' + message);
           workerReadyResolve = null;
           workerReadyReject = null;
           workerReady = null;
@@ -164,7 +165,9 @@
           activeWorker = null;
         };
         activeWorker.onmessageerror = function () {
-          if (workerReadyReject) workerReadyReject(new Error('குரல் இயக்கத்திலிருந்து பதிலைப் பெற முடியவில்லை.'));
+          var message = 'குரல் இயக்கத்திலிருந்து பதிலைப் பெற முடியவில்லை.';
+          if (workerReadyReject) workerReadyReject(new Error(message));
+          else failCurrent(message);
           workerReadyResolve = null;
           workerReadyReject = null;
           workerReady = null;
