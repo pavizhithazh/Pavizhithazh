@@ -195,7 +195,10 @@
         }, 120000);
         activeWorker.postMessage({ type: 'init', base: MODEL_BASE, threads: 2, frontend: true });
       } catch (error) {
+        if (workerStartupTimer) { clearTimeout(workerStartupTimer); workerStartupTimer = null; }
         workerReady = null;
+        workerReadyResolve = null;
+        workerReadyReject = null;
         reject(error);
       }
     });
