@@ -346,7 +346,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (pageCategory === 'home') {
         loadCategoryPosts('home');
         renderHomepageEditorial();
-      } else if (pageCategory && !['read', 'author', 'authors_list', 'certificates'].includes(pageCategory)) {
+      } else if (pageCategory === 'read') {
+        // Re-render the server work page from the refreshed public row so its saved MP3 URL appears immediately.
+        renderReadPage();
+      } else if (pageCategory && !['author', 'authors_list', 'certificates'].includes(pageCategory)) {
         loadCategoryPosts(pageCategory);
       }
       loadContestsAndWinners();
