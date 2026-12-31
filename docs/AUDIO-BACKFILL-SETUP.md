@@ -15,11 +15,11 @@ a browser page, or a chat message.
 1. Open the Pavizhithazh GitHub repository.
 2. Go to **Settings → Secrets and variables → Actions**.
 3. Under **Repository secrets**, choose **New repository secret**.
-4. Set the name to `SUPABASE_SERVICE_ROLE_KEY`.
-5. Paste the service-role secret from the Supabase project's API Keys page and save.
+4. Set the name to `SUPABASE_SECRET_KEY`.
+5. In the Supabase project, open **Settings → API Keys**, copy the **Secret key** whose value begins with `sb_secret_`, and save it in GitHub.
 
 The project URL is already configured in the workflow; no URL secret is needed.
-The key is read only by the hosted runner and is not printed by the script.
+The key is read only by the hosted runner and is not printed by the script. The workflow sends this modern secret key in the `apikey` header (not as a Bearer token).
 
 ## Operation
 
