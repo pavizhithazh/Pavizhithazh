@@ -16,10 +16,10 @@ a browser page, or a chat message.
 2. Go to **Settings → Secrets and variables → Actions**.
 3. Under **Repository secrets**, choose **New repository secret**.
 4. Set the name to `SUPABASE_SECRET_KEY`.
-5. In the Supabase project, open **Settings → API Keys**, copy the **Secret key** whose value begins with `sb_secret_`, and save it in GitHub.
+5. In the Supabase project, open **Settings → API Keys** and copy the **Secret key** whose value begins with `sb_secret_`. If the project has not created a modern secret key, the legacy `service_role` key can be used instead.
 
 The project URL is already configured in the workflow; no URL secret is needed.
-The key is read only by the hosted runner and is not printed by the script. The workflow sends this modern secret key in the `apikey` header (not as a Bearer token).
+Save the modern key in GitHub as `SUPABASE_SECRET_KEY`. For the legacy JWT, use `SUPABASE_SERVICE_ROLE_KEY`. The key is read only by the hosted runner and is not printed by the script. Modern `sb_secret_` keys are sent only in the `apikey` header; legacy JWT keys use the Bearer header.
 
 ## Operation
 
