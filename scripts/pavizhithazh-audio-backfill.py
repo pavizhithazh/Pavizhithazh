@@ -27,7 +27,19 @@ VOICE = "charvi"
 SAMPLE_RATE = 24000
 BITRATE = "48k"
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://guuowevezqqscpppehcr.supabase.co").rstrip("/")
-SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+SUPABASE_KEY = (
+    os.environ.get("SUPABASE_SECRET_KEY")
+    or os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+).strip()
+
+
+def supabase_auth_headers() -> dict[str, str]:
+    # Current sb_secret_* keys are API keys, not JWTs: send them only as apikey.
+    # Legacy service_role keys are JWTs and still need the Bearer header.
+    headers = {"apikey": SUPABASE_KEY}
+    if not SUPABASE_KEY.startswith("sb_secret_"):
+        headers["Authorization"] = f"Bearer {SUPABASE_KEY}"
+    return headers
 BUCKET = "work-audio"
 MAX_ATTEMPTS = 2
 HTTP_TIMEOUT = 90
@@ -35,8 +47,7 @@ HTTP_TIMEOUT = 90
 
 def http_json(url: str, *, method: str = "GET", payload=None, extra_headers=None):
     headers = {
-        "apikey": SUPABASE_KEY,
-        "Authorization": f"Bearer {SUPABASE_KEY}",
+        **supabase_auth_headers(),
         "Accept": "application/json",
     }
     if payload is not None:
@@ -192,8 +203,7 @@ def upload_and_attach(post: dict, mp3_path: Path, path: str) -> str:
     encoded_path = quote(path, safe="/")
     upload_url = f"{SUPABASE_URL}/storage/v1/object/{BUCKET}/{encoded_path}"
     headers = {
-        "apikey": SUPABASE_KEY,
-        "Authorization": f"Bearer {SUPABASE_KEY}",
+        **supabase_auth_headers(),
         "Content-Type": "audio/mpeg",
         "Cache-Control": "public, max-age=31536000, immutable",
         "x-upsert": "true",
@@ -235,7 +245,7 @@ def main() -> int:
     if not SUPABASE_KEY:
         print(
             "பாதுகாப்பு அமைப்பு தேவை: GitHub Actions secret "
-            "SUPABASE_SERVICE_ROLE_KEY அமைக்கப்படவில்லை.",
+            "SUPABASE_SECRET_KEY அமைக்கப்படவில்லை.",
             file=sys.stderr,
         )
         return 2
