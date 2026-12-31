@@ -79,12 +79,14 @@ def speech_text(post: dict) -> str:
 
 def object_path(post: dict, text: str) -> str:
     speed = category_speed(post.get("category"))
+    # Match JavaScript String(number) used by the existing admin generator.
+    speed_text = format(speed, "g")
     seed = "|".join(
         (
             str(post.get("id")),
             str(post.get("category") or ""),
             VOICE,
-            str(speed),
+            speed_text,
             text,
         )
     )
