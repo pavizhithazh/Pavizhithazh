@@ -1,0 +1,60 @@
+name: Pavizhithazh background audio generation
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "13,43 * * * *"
+  push:
+    paths:
+      - ".github/workflows/pavizhithazh-audio.yml"
+      - "scripts/pavizhithazh-audio-backfill.py"
+      - "requirements-audio.txt"
+
+concurrency:
+  group: pavizhithazh-audio-backfill
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  generate-mp3:
+    name: Generate missing Tamil MP3 files
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      PYTHONUNBUFFERED: "1"
+      SUPABASE_URL: "https://guuowevezqqscpppehcr.supabase.co"
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: requirements-audio.txt
+
+      - name: Restore Mithi Tiny model cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/mithi-tiny
+          key: ${{ runner.os }}-mithi-tiny-v1
+          restore-keys: |
+            ${{ runner.os }}-mithi-tiny-
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install CPU-only Mithi dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.4"
+          python -m pip install -r requirements-audio.txt
+
+      - name: Generate and upload missing MP3 files
+        run: python scripts/pavizhithazh-audio-backfill.py
