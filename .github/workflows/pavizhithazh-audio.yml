@@ -26,12 +26,13 @@ jobs:
       PYTHONUNBUFFERED: "1"
       SUPABASE_URL: "https://guuowevezqqscpppehcr.supabase.co"
       SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
     steps:
       - name: Check secure credential
         id: credential
         shell: bash
         run: |
-          if [[ -z "$SUPABASE_SECRET_KEY" ]]; then
+          if [[ -z "$SUPABASE_SECRET_KEY" && -z "$SUPABASE_SERVICE_ROLE_KEY" ]]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
             echo "::warning::Add the SUPABASE_SECRET_KEY repository secret to enable MP3 generation."
           else
